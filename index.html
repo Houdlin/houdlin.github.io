@@ -35,26 +35,9 @@
   .hero::before {
     content: "";
     position: absolute; top: -60px; left: 50%;
-    width: 720px; height: 480px; transform: translateX(-50%);
-    background: radial-gradient(circle, rgba(91,140,255,.18), transparent 65%);
+    width: 620px; height: 420px; transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(91,140,255,.16), transparent 70%);
     pointer-events: none;
-    filter: blur(10px);
-  }
-  .hero-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .hero-gradient {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 20% 30%, rgba(91, 140, 255, .12), transparent 40%),
-      radial-gradient(circle at 80% 70%, rgba(139, 92, 246, .10), transparent 40%);
-    pointer-events: none;
-    z-index: 0;
   }
   .hero-badge {
     display: inline-flex; align-items: center; gap: 8px;
@@ -185,9 +168,7 @@
 
 <!-- ===== Hero ===== -->
 <header class="hero">
-  <canvas class="hero-canvas" id="heroCanvas"></canvas>
-  <div class="hero-gradient"></div>
-  <div class="container" style="position:relative;z-index:1;">
+  <div class="container">
     <div class="hero-badge">
       <span class="dot"></span> 欢迎来到 houdlin 的主页
     </div>
@@ -415,78 +396,8 @@ window.addEventListener("load", () => {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(console.error);
 }
-
-/* ============================================================
-   Hero 背景粒子效果
-   ============================================================ */
-(function() {
-  const canvas = document.getElementById("heroCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  let width, height, particles = [];
-  const isLight = () => document.documentElement.getAttribute("data-theme") === "light";
-
-  function resize() {
-    width = canvas.width = canvas.offsetWidth;
-    height = canvas.height = canvas.offsetHeight;
-  }
-
-  function createParticles() {
-    particles = [];
-    const count = Math.min(70, Math.floor((width * height) / 18000));
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - .5) * .6,
-        vy: (Math.random() - .5) * .6,
-        r: Math.random() * 1.5 + .5,
-        alpha: Math.random() * .4 + .2
-      });
-    }
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, width, height);
-    const light = isLight();
-    ctx.fillStyle = light ? "rgba(42, 106, 255, .25)" : "rgba(91, 140, 255, .35)";
-
-    particles.forEach(p => {
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0 || p.x > width) p.vx *= -1;
-      if (p.y < 0 || p.y > height) p.vy *= -1;
-
-      ctx.globalAlpha = p.alpha;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // 连线
-    ctx.strokeStyle = light ? "rgba(42, 106, 255, .08)" : "rgba(91, 140, 255, .12)";
-    ctx.lineWidth = .8;
-    for (let i = 0; i < particles.length; i++) {
-      for (let j = i + 1; j < particles.length; j++) {
-        const dx = particles[i].x - particles[j].x;
-        const dy = particles[i].y - particles[j].y;
-        const d = Math.hypot(dx, dy);
-        if (d < 120) {
-          ctx.globalAlpha = (1 - d / 120) * .18;
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.stroke();
-        }
-      }
-    }
-    requestAnimationFrame(draw);
-  }
-
-  window.addEventListener("resize", () => { resize(); createParticles(); });
-  resize(); createParticles(); draw();
-})();
 </script>
+<script src="bg-particles.js"></script>
 
 </body>
 </html>

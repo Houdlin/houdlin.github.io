@@ -390,7 +390,7 @@ function renderWorks() {
     const count = getDownloadCount(work);
 
     return `
-      <div class="card work-card card-hover fade-in">
+      <div class="card work-card card-hover anime-fade-up">
         <div class="work-header">
           <div class="work-icon">${work.icon || "📦"}</div>
           <div class="work-title">
@@ -454,6 +454,7 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(console.error);
 }
 </script>
+<script src="bg-particles.js"></script>
 
 </body>
 </html>
