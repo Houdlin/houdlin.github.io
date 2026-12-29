@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="houdlin 的友情链接页面，收录朋友们的网站与项目。">
+<meta name="keywords" content="houdlin, 友情链接, 友链, 朋友">
+<meta name="author" content="houdlin">
+<title>友情链接 · houdlin</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🤝%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="common.css">
+<style>
+  .topbar-inner { max-width: 1200px; }
+
+  .layout {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  .main-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .main-head h2 { font-size: 20px; letter-spacing: -.01em; }
+  .count-text { font-size: 13px; color: var(--muted); }
+
+  .friends-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .friend-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .friend-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(91, 140, 255, .4);
+    box-shadow: var(--shadow);
+  }
+  .friend-avatar {
+    width: 52px; height: 52px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #1e2a4a, #2a1e4a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+  }
+  .friend-name { font-size: 16px; font-weight: 600; }
+  .friend-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+    flex: 1;
+  }
+  .friend-url {
+    font-size: 13px;
+    color: var(--accent);
+    word-break: break-all;
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  @media (max-width: 768px) {
+    .layout { padding: 16px; }
+    .topbar-inner { padding: 12px 16px; }
+    .back-btn { padding: 7px 12px; font-size: 14px; }
+    .topbar-title { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">← 返回</a>
+    <span class="topbar-title">友情链接</span>
+  </div>
+</nav>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">🌙</button>
+<button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
+
+<div class="layout">
+  <div class="main-head">
+    <div>
+      <h2>友情链接</h2>
+      <span class="count-text" id="countText"></span>
+    </div>
+  </div>
+  <div class="friends-grid" id="friendsGrid"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FRIENDS = [
+  {
+    name: "GitHub",
+    desc: "全球最大的代码托管平台，欢迎来交流。",
+    url: "https://github.com/",
+    icon: "🐙"
+  },
+  {
+    name: "示例友链 1",
+    desc: "这里可以填写朋友的站点介绍。",
+    url: "#",
+    icon: "👤"
+  },
+  {
+    name: "示例友链 2",
+    desc: "另一个占位友链，后续可替换为真实链接。",
+    url: "#",
+    icon: "👤"
+  }
+];
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", "\"": "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+function renderFriends() {
+  const grid = document.getElementById("friendsGrid");
+  const countText = document.getElementById("countText");
+  countText.textContent = `共 ${FRIENDS.length} 个`;
+
+  if (FRIENDS.length === 0) {
+    grid.innerHTML = `<div class="empty-state">暂无友链，敬请期待</div>`;
+    return;
+  }
+
+  grid.innerHTML = FRIENDS.map(f => `
+    <a class="friend-card" href="${escapeHtml(f.url)}" target="_blank" rel="noopener">
+      <div class="friend-avatar">${f.icon || "👤"}</div>
+      <div class="friend-name">${escapeHtml(f.name)}</div>
+      <div class="friend-desc">${escapeHtml(f.desc)}</div>
+      <div class="friend-url">${escapeHtml(f.url)}</div>
+    </a>
+  `).join("");
+}
+
+/* 主题切换 */
+const themeKey = "houdlin_theme";
+const themeToggle = document.getElementById("themeToggle");
+function applyTheme(theme) {
+  if (theme === "light") {
+    document.documentElement.setAttribute("data-theme", "light");
+    themeToggle.textContent = "☀️";
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+    themeToggle.textContent = "🌙";
+  }
+}
+function initTheme() {
+  const saved = localStorage.getItem(themeKey);
+  applyTheme(saved === "light" ? "light" : "dark");
+}
+themeToggle.addEventListener("click", () => {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  const next = isLight ? "dark" : "light";
+  applyTheme(next);
+  localStorage.setItem(themeKey, next);
+});
+
+/* 返回顶部 */
+const backToTop = document.getElementById("backToTop");
+window.addEventListener("scroll", () => {
+  backToTop.classList.toggle("show", window.scrollY > 200);
+}, { passive: true });
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* PWA */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(console.error);
+}
+
+initTheme();
+renderFriends();
+</script>
+
+</body>
+</html>

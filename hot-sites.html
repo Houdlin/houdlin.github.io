@@ -3,87 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="houdlin 的常用网站、软件下载与工具导航，支持分类浏览、收藏与搜索。">
+<meta name="keywords" content="导航, 热门网站, 软件下载, Minecraft, AI, 游戏平台">
+<meta name="author" content="houdlin">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌐%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
 <title>热门网站 · houdlin</title>
+<link rel="stylesheet" href="common.css">
 <style>
-  /* ============================================================
-     全局 CSS 变量
-     ============================================================ */
-  :root {
-    --bg: #0b0d12;
-    --bg-soft: #12151d;
-    --card: #161a24;
-    --border: #232838;
-    --text: #e8eaf0;
-    --muted: #8b94a7;
-    --accent: #5b8cff;
-    --accent-soft: rgba(91,140,255,.12);
-    --danger: #ff6b6b;
-    --danger-soft: rgba(255,107,107,.12);
-    --radius: 16px;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
-
-  /* ============================================================
-     顶部栏
-     ============================================================ */
-  .topbar {
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(11,13,18,.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar-inner {
-    max-width: 1200px; margin: 0 auto;
-    padding: 14px 24px;
-    display: flex; align-items: center; gap: 16px;
-  }
-  .back-btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    color: var(--text); text-decoration: none;
-    font-size: 15px; font-weight: 600;
-    padding: 8px 16px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--bg-soft);
-    transition: border-color .2s, color .2s, transform .15s;
-    flex-shrink: 0;
-  }
-  .back-btn:hover {
-    border-color: rgba(91,140,255,.5);
-    color: var(--accent);
-    transform: translateX(-2px);
-  }
-  .topbar-title { font-size: 15px; font-weight: 600; white-space: nowrap; }
+  /* ===== 页面专属样式 ===== */
+  .topbar-inner { max-width: 1200px; }
 
   /* 顶部标签栏 */
   .tab-bar {
-    position: sticky;
-    top: 65px;
-    z-index: 19;
-    background: rgba(11,13,18,.85);
+    position: sticky; top: 65px; z-index: 19;
+    background: rgba(11, 13, 18, .85);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
+    transition: background .2s, border-color .2s;
   }
+  [data-theme="light"] .tab-bar { background: rgba(255, 255, 255, .9); }
   .tab-bar-inner {
-    max-width: 1200px;
-    margin: 0 auto;
+    max-width: 1200px; margin: 0 auto;
     padding: 10px 24px;
-    display: flex;
-    gap: 8px;
+    display: flex; gap: 8px;
   }
   .tab-item {
     padding: 8px 18px;
     border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 14px; font-weight: 600;
     color: var(--muted);
     background: transparent;
     border: 1px solid transparent;
@@ -94,7 +42,7 @@
   .tab-item.active {
     color: var(--accent);
     background: var(--accent-soft);
-    border-color: rgba(91,140,255,.25);
+    border-color: rgba(91, 140, 255, .25);
   }
 
   .search-box {
@@ -116,9 +64,7 @@
   .search-box input:focus { border-color: var(--accent); }
   .search-box input::placeholder { color: var(--muted); }
 
-  /* ============================================================
-     主体布局
-     ============================================================ */
+  /* 主体布局 */
   .layout {
     max-width: 1200px;
     margin: 0 auto;
@@ -180,9 +126,7 @@
     gap: 18px;
   }
 
-  /* ============================================================
-     网站卡片
-     ============================================================ */
+  /* 网站卡片 */
   .site-card {
     position: relative;
     background: var(--card);
@@ -195,8 +139,8 @@
   }
   .site-card:hover {
     transform: translateY(-4px);
-    border-color: rgba(91,140,255,.4);
-    box-shadow: 0 14px 32px rgba(0,0,0,.35);
+    border-color: rgba(91, 140, 255, .4);
+    box-shadow: var(--shadow);
   }
   .site-link {
     display: block;
@@ -207,7 +151,6 @@
   }
   .site-link.disabled { cursor: default; }
 
-  /* 审核卡片：禁选中 + 长按菜单 */
   .audit-card {
     user-select: none;
     -webkit-user-select: none;
@@ -215,10 +158,10 @@
   }
   .audit-card.selected {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(91,140,255,.25);
+    box-shadow: 0 0 0 2px rgba(91, 140, 255, .25);
   }
 
-  /* 批量选择框：只在批量模式出现 */
+  /* 批量选择框 */
   .select-box {
     position: absolute;
     top: 10px; left: 10px;
@@ -238,9 +181,7 @@
     cursor: pointer;
   }
 
-  /* ============================================================
-     图标
-     ============================================================ */
+  /* 图标 */
   .site-icon {
     position: relative;
     width: 52px; height: 52px;
@@ -272,14 +213,14 @@
     word-break: break-all;
   }
 
-  /* ============================================================
-     收藏栏
-     ============================================================ */
+  /* 收藏栏 */
   .fav-bar {
     height: 44px;
-    background: rgba(91,140,255,.08);
-    border-top: 1px solid rgba(91,140,255,.18);
-    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-soft);
+    border-top: 1px solid rgba(91, 140, 255, .18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }
   .star-btn {
@@ -299,14 +240,13 @@
   }
   .star-btn.active svg { fill: #ffd54f; stroke: #ffd54f; }
 
-  /* ============================================================
-     审核区投票栏
-     ============================================================ */
+  /* 审核区投票栏 */
   .vote-bar {
     height: 48px;
-    background: rgba(91,140,255,.08);
-    border-top: 1px solid rgba(91,140,255,.18);
-    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-soft);
+    border-top: 1px solid rgba(91, 140, 255, .18);
+    display: flex;
+    align-items: center; justify-content: center;
     gap: 18px;
     flex-shrink: 0;
   }
@@ -321,7 +261,8 @@
     font-size: 14px;
     transition: background .2s, border-color .2s, color .2s;
   }
-  .vote-btn:hover { background: rgba(255,255,255,.04); }
+  .vote-btn:hover { background: rgba(255, 255, 255, .04); }
+  [data-theme="light"] .vote-btn:hover { background: rgba(0, 0, 0, .04); }
   .vote-btn .count { font-variant-numeric: tabular-nums; font-size: 13px; }
   .vote-btn .emoji { display: inline-block; font-size: 19px; line-height: 1; }
   .vote-btn .emoji.pop { animation: popEmoji .35s ease; }
@@ -332,18 +273,16 @@
   }
   .vote-btn.active.like {
     color: var(--danger);
-    border-color: rgba(255,107,107,.4);
-    background: rgba(255,107,107,.12);
+    border-color: rgba(255, 107, 107, .4);
+    background: rgba(255, 107, 107, .12);
   }
   .vote-btn.active.dislike {
-    color: #ffa94d;
-    border-color: rgba(255,169,77,.4);
-    background: rgba(255,169,77,.12);
+    color: var(--warning);
+    border-color: rgba(255, 169, 77, .4);
+    background: rgba(255, 169, 77, .12);
   }
 
-  /* ============================================================
-     更多卡片 / 空状态
-     ============================================================ */
+  /* 更多卡片 / 空状态 */
   .more-card {
     border-style: dashed;
     align-items: center;
@@ -372,38 +311,7 @@
     border-radius: var(--radius);
   }
 
-  /* ============================================================
-     弹窗
-     ============================================================ */
-  .modal-mask {
-    position: fixed; inset: 0; z-index: 50;
-    background: rgba(0,0,0,.6);
-    backdrop-filter: blur(4px);
-    display: none;
-    align-items: center; justify-content: center;
-    padding: 24px;
-  }
-  .modal-mask.show { display: flex; }
-  .modal {
-    width: 100%; max-width: 440px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 28px;
-    box-shadow: 0 24px 60px rgba(0,0,0,.5);
-    animation: pop .22s ease;
-  }
-  @keyframes pop {
-    from { opacity: 0; transform: translateY(12px) scale(.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .modal h3 { font-size: 18px; margin-bottom: 12px; }
-  .modal p { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
-  .modal .actions {
-    display: flex; justify-content: flex-end; gap: 10px;
-    margin-top: 20px;
-  }
-
+  /* 表单 */
   .form-field { margin-bottom: 16px; }
   .form-field label {
     display: block;
@@ -430,61 +338,7 @@
     margin-bottom: 8px;
   }
 
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 22px; border-radius: 10px;
-    font-weight: 600; font-size: 14px;
-    text-decoration: none; cursor: pointer;
-    border: none;
-    transition: transform .15s, opacity .15s;
-  }
-  .btn:hover { transform: translateY(-2px); }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-ghost {
-    background: var(--bg-soft);
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-  .btn-danger { background: var(--danger); color: #fff; }
-  .btn-sm { padding: 7px 14px; font-size: 13px; border-radius: 8px; }
-
-  .icon-btn {
-    width: 38px; height: 38px;
-    display: inline-flex; align-items: center; justify-content: center;
-    background: var(--bg-soft);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 17px;
-    transition: border-color .2s, transform .15s, background .2s;
-  }
-  .icon-btn:hover {
-    border-color: rgba(255,107,107,.5);
-    background: var(--danger-soft);
-    transform: translateY(-1px);
-  }
-
-  /* 轻提示 */
-  .toast {
-    position: fixed;
-    left: 50%; bottom: 32px;
-    transform: translateX(-50%) translateY(20px);
-    background: #1f2430;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 18px;
-    font-size: 14px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s, transform .25s;
-    z-index: 80;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* ============================================================
-     移动端
-     ============================================================ */
+  /* 移动端 */
   @media (max-width: 768px) {
     .layout { flex-direction: column; padding: 16px; gap: 16px; }
     .sidebar { width: 100%; position: static; }
@@ -596,14 +450,13 @@
 <!-- ===== 轻提示 ===== -->
 <div class="toast" id="toast"></div>
 
+<!-- ===== 主题切换 / 返回顶部 ===== -->
+<button class="theme-toggle" id="themeToggle" title="切换主题">🌙</button>
+<button class="back-to-top" id="backToTop" title="返回顶部">↑</button>
+
 <script>
 /* ============================================================
    数据区
-   ------------------------------------------------------------
-   新增分类 → 往 CATEGORIES 加一条
-   新增内置网站 → 往 SITES 加一条
-   用户通过“更多”提交的网站保存在 localStorage 的
-   houdlin_submissions 里，显示在审核区。
    ============================================================ */
 const CATEGORIES = [
   { id: "all",       name: "全部",           icon: "🌐", tab: "both" },
@@ -611,7 +464,11 @@ const CATEGORIES = [
   { id: "games",     name: "游戏平台",       icon: "🎮", tab: "websites" },
   { id: "tools",     name: "工具",           icon: "🛠", tab: "websites" },
   { id: "study",     name: "学习",           icon: "📚", tab: "websites" },
+  { id: "social",    name: "社交社区",       icon: "💬", tab: "websites" },
   { id: "video",     name: "视频直播",       icon: "📺", tab: "websites" },
+  { id: "music",     name: "音乐",           icon: "🎵", tab: "websites" },
+  { id: "dev",       name: "开发",           icon: "💻", tab: "websites" },
+  { id: "cloud",     name: "网盘云盘",       icon: "☁️", tab: "websites" },
   { id: "minecraft", name: "Minecraft 专区", icon: "⛏️", tab: "websites" },
   { id: "ai",        name: "AI 专区",        icon: "🤖", tab: "websites" },
   { id: "software",  name: "软件下载",       icon: "💾", tab: "software" },
@@ -619,6 +476,7 @@ const CATEGORIES = [
 ];
 
 const SITES = [
+  /* ===== 游戏平台 ===== */
   {
     id: "steam",
     name: "Steam",
@@ -644,20 +502,46 @@ const SITES = [
     icon: "🧩"
   },
   {
+    id: "xbox-game-pass",
+    name: "Xbox Game Pass",
+    desc: "微软游戏订阅服务",
+    url: "https://www.xbox.com/zh-CN/xbox-game-pass",
+    category: "games",
+    icon: "🎮"
+  },
+  {
+    id: "playstation-store",
+    name: "PlayStation Store",
+    desc: "索尼 PlayStation 游戏商店",
+    url: "https://store.playstation.com/",
+    category: "games",
+    icon: "🎮"
+  },
+  {
+    id: "gog",
+    name: "GOG",
+    desc: "无 DRM 数字游戏平台",
+    url: "https://www.gog.com/",
+    category: "games",
+    icon: "🕹️"
+  },
+  {
+    id: "itchio",
+    name: "itch.io",
+    desc: "独立游戏与创意作品平台",
+    url: "https://itch.io/",
+    category: "games",
+    icon: "🎨"
+  },
+
+  /* ===== 工具 ===== */
+  {
     id: "tbtool",
     name: "图吧工具箱",
     desc: "硬件检测与系统工具集合",
     url: "https://www.tbtool.cn/",
     category: "tools",
     icon: "🧰"
-  },
-  {
-    id: "bilibili",
-    name: "Bilibili",
-    desc: "国内知名视频弹幕网站",
-    url: "https://www.bilibili.com/",
-    category: "video",
-    icon: "📺"
   },
   {
     id: "qqmail",
@@ -667,6 +551,268 @@ const SITES = [
     category: "tools",
     icon: "📧"
   },
+  {
+    id: "tencent-docs",
+    name: "腾讯文档",
+    desc: "在线文档与协作平台",
+    url: "https://docs.qq.com/",
+    category: "tools",
+    icon: "📝"
+  },
+  {
+    id: "shimo",
+    name: "石墨文档",
+    desc: "云端协作文档",
+    url: "https://shimo.im/",
+    category: "tools",
+    icon: "📄"
+  },
+  {
+    id: "processon",
+    name: "ProcessOn",
+    desc: "在线流程图与思维导图",
+    url: "https://www.processon.com/",
+    category: "tools",
+    icon: "📊"
+  },
+  {
+    id: "xmind",
+    name: "XMind",
+    desc: "思维导图工具",
+    url: "https://xmind.cn/",
+    category: "tools",
+    icon: "🧠"
+  },
+
+  /* ===== 学习 ===== */
+  {
+    id: "icourse",
+    name: "中国大学MOOC",
+    desc: "优质中文慕课平台",
+    url: "https://www.icourse163.org/",
+    category: "study",
+    icon: "🎓"
+  },
+  {
+    id: "xuetangx",
+    name: "学堂在线",
+    desc: "清华大学主导的慕课平台",
+    url: "https://www.xuetangx.com/",
+    category: "study",
+    icon: "📖"
+  },
+  {
+    id: "coursera",
+    name: "Coursera",
+    desc: "全球知名在线课程平台",
+    url: "https://www.coursera.org/",
+    category: "study",
+    icon: "🌍"
+  },
+  {
+    id: "khanacademy",
+    name: "Khan Academy",
+    desc: "免费教育课程",
+    url: "https://www.khanacademy.org/",
+    category: "study",
+    icon: "📚"
+  },
+
+  /* ===== 社交社区 ===== */
+  {
+    id: "weibo",
+    name: "微博",
+    desc: "中文社交媒体平台",
+    url: "https://weibo.com/",
+    category: "social",
+    icon: "🐦"
+  },
+  {
+    id: "zhihu",
+    name: "知乎",
+    desc: "中文问答社区",
+    url: "https://www.zhihu.com/",
+    category: "social",
+    icon: "💡"
+  },
+  {
+    id: "xiaohongshu",
+    name: "小红书",
+    desc: "生活方式分享社区",
+    url: "https://www.xiaohongshu.com/",
+    category: "social",
+    icon: "📕"
+  },
+  {
+    id: "douban",
+    name: "豆瓣",
+    desc: "书影音评分与兴趣社区",
+    url: "https://www.douban.com/",
+    category: "social",
+    icon: "🎬"
+  },
+  {
+    id: "discord",
+    name: "Discord",
+    desc: "游戏与社区语音聊天平台",
+    url: "https://discord.com/",
+    category: "social",
+    icon: "💬"
+  },
+
+  /* ===== 视频直播 ===== */
+  {
+    id: "bilibili",
+    name: "Bilibili",
+    desc: "国内知名视频弹幕网站",
+    url: "https://www.bilibili.com/",
+    category: "video",
+    icon: "📺"
+  },
+  {
+    id: "youtube",
+    name: "YouTube",
+    desc: "全球最大的视频平台",
+    url: "https://www.youtube.com/",
+    category: "video",
+    icon: "▶️"
+  },
+  {
+    id: "netflix",
+    name: "Netflix",
+    desc: "流媒体影视平台",
+    url: "https://www.netflix.com/",
+    category: "video",
+    icon: "🍿"
+  },
+  {
+    id: "douyin",
+    name: "抖音",
+    desc: "短视频平台",
+    url: "https://www.douyin.com/",
+    category: "video",
+    icon: "🎵"
+  },
+
+  /* ===== 音乐 ===== */
+  {
+    id: "netease-music",
+    name: "网易云音乐",
+    desc: "中文音乐流媒体平台",
+    url: "https://music.163.com/",
+    category: "music",
+    icon: "🎧"
+  },
+  {
+    id: "qqmusic",
+    name: "QQ音乐",
+    desc: "腾讯音乐平台",
+    url: "https://y.qq.com/",
+    category: "music",
+    icon: "🎵"
+  },
+  {
+    id: "spotify",
+    name: "Spotify",
+    desc: "全球音乐流媒体",
+    url: "https://www.spotify.com/",
+    category: "music",
+    icon: "🎶"
+  },
+  {
+    id: "apple-music",
+    name: "Apple Music",
+    desc: "苹果音乐服务",
+    url: "https://music.apple.com/",
+    category: "music",
+    icon: "🍎"
+  },
+
+  /* ===== 开发 ===== */
+  {
+    id: "github",
+    name: "GitHub",
+    desc: "全球最大代码托管平台",
+    url: "https://github.com/",
+    category: "dev",
+    icon: "🐙"
+  },
+  {
+    id: "gitee",
+    name: "Gitee",
+    desc: "国内代码托管平台",
+    url: "https://gitee.com/",
+    category: "dev",
+    icon: "🌟"
+  },
+  {
+    id: "stackoverflow",
+    name: "Stack Overflow",
+    desc: "开发者问答社区",
+    url: "https://stackoverflow.com/",
+    category: "dev",
+    icon: "🥞"
+  },
+  {
+    id: "mdn",
+    name: "MDN Web Docs",
+    desc: "Web 技术权威文档",
+    url: "https://developer.mozilla.org/",
+    category: "dev",
+    icon: "📘"
+  },
+  {
+    id: "v2ex",
+    name: "V2EX",
+    desc: "创意工作者社区",
+    url: "https://www.v2ex.com/",
+    category: "dev",
+    icon: "🆚"
+  },
+  {
+    id: "juejin",
+    name: "掘金",
+    desc: "中文开发者技术社区",
+    url: "https://juejin.cn/",
+    category: "dev",
+    icon: "⛏️"
+  },
+
+  /* ===== 网盘云盘 ===== */
+  {
+    id: "baidunetdisk",
+    name: "百度网盘",
+    desc: "国内主流云存储",
+    url: "https://pan.baidu.com/",
+    category: "cloud",
+    icon: "☁️"
+  },
+  {
+    id: "aliyundrive",
+    name: "阿里云盘",
+    desc: "阿里云存储服务",
+    url: "https://www.aliyundrive.com/",
+    category: "cloud",
+    icon: "🅰️"
+  },
+  {
+    id: "quark",
+    name: "夸克网盘",
+    desc: "夸克云存储",
+    url: "https://pan.quark.cn/",
+    category: "cloud",
+    icon: "🚀"
+  },
+  {
+    id: "googledrive",
+    name: "Google Drive",
+    desc: "谷歌云存储",
+    url: "https://drive.google.com/",
+    category: "cloud",
+    icon: "📁"
+  },
+
+  /* ===== Minecraft 专区 ===== */
   {
     id: "littleskin",
     name: "LittleSkin",
@@ -724,6 +870,40 @@ const SITES = [
     icon: "💬"
   },
   {
+    id: "curseforge-mc",
+    name: "CurseForge",
+    desc: "MC 模组资源站",
+    url: "https://www.curseforge.com/minecraft",
+    category: "minecraft",
+    icon: "🔧"
+  },
+  {
+    id: "fabricmc",
+    name: "Fabric",
+    desc: "轻量 MC 模组框架",
+    url: "https://fabricmc.net/",
+    category: "minecraft",
+    icon: "🧵"
+  },
+  {
+    id: "minecraft-forge",
+    name: "Minecraft Forge",
+    desc: "MC 模组 API",
+    url: "https://minecraftforge.net/",
+    category: "minecraft",
+    icon: "⚒️"
+  },
+  {
+    id: "optifine",
+    name: "OptiFine",
+    desc: "MC 优化与光影模组",
+    url: "https://www.optifine.net/",
+    category: "minecraft",
+    icon: "✨"
+  },
+
+  /* ===== AI 专区 ===== */
+  {
     id: "doubao",
     name: "豆包",
     desc: "字节跳动 AI 助手",
@@ -779,6 +959,46 @@ const SITES = [
     category: "ai",
     icon: "🔮"
   },
+  {
+    id: "chatgpt",
+    name: "ChatGPT",
+    desc: "OpenAI 对话模型",
+    url: "https://chat.openai.com/",
+    category: "ai",
+    icon: "🤖"
+  },
+  {
+    id: "claude",
+    name: "Claude",
+    desc: "Anthropic AI 助手",
+    url: "https://claude.ai/",
+    category: "ai",
+    icon: "📝"
+  },
+  {
+    id: "gemini",
+    name: "Gemini",
+    desc: "Google AI 模型",
+    url: "https://gemini.google.com/",
+    category: "ai",
+    icon: "♊"
+  },
+  {
+    id: "grok",
+    name: "Grok",
+    desc: "xAI 对话模型",
+    url: "https://grok.x.ai/",
+    category: "ai",
+    icon: "🧩"
+  },
+  {
+    id: "perplexity",
+    name: "Perplexity",
+    desc: "AI 搜索引擎",
+    url: "https://www.perplexity.ai/",
+    category: "ai",
+    icon: "🔍"
+  },
 
   /* ===== 软件下载 ===== */
   {
@@ -792,7 +1012,7 @@ const SITES = [
   {
     id: "desktops",
     name: "Desktops.exe",
-    desc: "SHA256: dcdc6ec773103d01ec77cc18e4014a907a3c118743191cad71aad3c659e29ba7",
+    desc: "微软 Sysinternals 虚拟桌面工具",
     url: "https://release-assets.githubusercontent.com/github-production-release-asset/1516123652/4fbb4796-780d-4412-871b-cc1df4ff215c?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-29T13%3A09%3A51Z&rscd=attachment%3B+filename%3DDesktops.exe&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&ske=2026-12-29T13%3A09%3A51Z&sks=b&skv=2018-11-09&sig=XnkDH0FQWKe6PFR66CxN81MBnUNZ8PIV0JPNzdGfQg4%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODU0NzQ3OCwibmJmIjoxNzk4NTQ3MTc4LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.xRBMxvbwC1aSiiqvP1lWNscyF_jVCVa8LtEGrOO-Mek&response-content-disposition=attachment%3B%20filename%3DDesktops.exe&response-content-type=application%2Foctet-stream",
     category: "software",
     icon: "🖥️"
@@ -816,6 +1036,7 @@ let pendingDeleteId = null;
 const FAV_KEY        = "houdlin_favorites";
 const SUBMISSIONS_KEY = "houdlin_submissions";
 const VOTES_KEY      = "houdlin_votes";
+const THEME_KEY      = "houdlin_theme";
 
 /* ============================================================
    工具
@@ -843,6 +1064,43 @@ function showToast(msg) {
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+/* ============================================================
+   主题切换
+   ============================================================ */
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === "light") {
+    document.documentElement.setAttribute("data-theme", "light");
+    document.getElementById("themeToggle").textContent = "☀️";
+  }
+}
+function toggleTheme() {
+  const html = document.documentElement;
+  const isLight = html.getAttribute("data-theme") === "light";
+  if (isLight) {
+    html.removeAttribute("data-theme");
+    localStorage.setItem(THEME_KEY, "dark");
+    document.getElementById("themeToggle").textContent = "🌙";
+  } else {
+    html.setAttribute("data-theme", "light");
+    localStorage.setItem(THEME_KEY, "light");
+    document.getElementById("themeToggle").textContent = "☀️";
+  }
+}
+
+/* ============================================================
+   返回顶部
+   ============================================================ */
+function initBackToTop() {
+  const btn = document.getElementById("backToTop");
+  window.addEventListener("scroll", () => {
+    btn.classList.toggle("show", window.scrollY > 200);
+  });
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 }
 
 /* ============================================================
@@ -1019,7 +1277,7 @@ function renderSites() {
 /* 网站卡片 */
 function createSiteCard(site) {
   const card = document.createElement("div");
-  card.className = "site-card";
+  card.className = "site-card anime-fade-up";
 
   const isFav = favorites.includes(site.id);
   const faviconUrl = site.iconUrl || getFaviconUrl(site.url);
@@ -1069,7 +1327,7 @@ function createSiteCard(site) {
 /* 更多卡片 */
 function createMoreCard() {
   const card = document.createElement("div");
-  card.className = "site-card more-card";
+  card.className = "site-card more-card anime-fade-up";
   card.innerHTML = `
     <div class="site-icon">➕</div>
     <div class="site-name">更多</div>
@@ -1090,7 +1348,6 @@ function renderAudit() {
   document.getElementById("currentTitle").textContent = "审核区";
   document.getElementById("countText").textContent = `共 ${submissions.length} 个`;
 
-  // 右上角工具
   tools.innerHTML = "";
   if (batchMode) {
     const delBtn = document.createElement("button");
@@ -1142,7 +1399,7 @@ function renderAudit() {
 /* 审核区卡片 */
 function createAuditCard(sub) {
   const card = document.createElement("div");
-  card.className = "site-card audit-card" +
+  card.className = "site-card audit-card anime-fade-up" +
     (batchMode ? " batch-mode" : "") +
     (selectedIds.has(sub.id) ? " selected" : "");
 
@@ -1181,7 +1438,6 @@ function createAuditCard(sub) {
     img.addEventListener("error", () => img.remove());
   }
 
-  // 批量选择
   const checkbox = card.querySelector(".select-box input");
   checkbox.addEventListener("change", (e) => {
     e.stopPropagation();
@@ -1193,7 +1449,6 @@ function createAuditCard(sub) {
     if (delBtn) delBtn.textContent = `删除 (${selectedIds.size})`;
   });
 
-  // 投票
   card.querySelectorAll(".vote-btn").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -1208,7 +1463,6 @@ function createAuditCard(sub) {
     });
   });
 
-  // 长按删除
   bindLongPress(card, () => {
     pendingDeleteId = sub.id;
     document.getElementById("deleteText").textContent =
@@ -1220,7 +1474,7 @@ function createAuditCard(sub) {
 }
 
 /* ============================================================
-   投票（本地记录，同一设备只记一个选择）
+   投票
    ============================================================ */
 function handleVote(id, type, card) {
   const sub = submissions.find(s => s.id === id);
@@ -1229,7 +1483,6 @@ function handleVote(id, type, card) {
   const cur = votes[id];
 
   if (cur === type) {
-    // 同选项重复点：数量不变
   } else if (!cur) {
     if (type === "like") sub.likes += 1;
     else sub.dislikes += 1;
@@ -1364,13 +1617,24 @@ document.querySelectorAll("#topTabs .tab-item").forEach(btn => {
   });
 });
 
+document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+
 loadFavorites();
 loadSubmissions();
 loadVotes();
+initTheme();
+initBackToTop();
 ensureCategoryValid();
 renderTopTabs();
 renderCategories();
 renderSites();
+
+/* ============================================================
+   PWA Service Worker 注册
+   ============================================================ */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(console.error);
+}
 </script>
 
 </body>

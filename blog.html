@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="houdlin 的博客与动态，记录更新日志、技术文章与生活随笔。">
+<meta name="keywords" content="houdlin, 博客, 动态, 更新日志">
+<meta name="author" content="houdlin">
+<title>博客 · houdlin</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="common.css">
+<style>
+  .topbar-inner { max-width: 1200px; }
+
+  .layout {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  .main-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .main-head h2 { font-size: 20px; letter-spacing: -.01em; }
+  .count-text { font-size: 13px; color: var(--muted); }
+
+  .blog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .blog-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+    cursor: pointer;
+  }
+  .blog-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(91, 140, 255, .4);
+    box-shadow: var(--shadow);
+  }
+  .blog-date {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .blog-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .blog-summary {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .blog-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .blog-tag {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  @media (max-width: 768px) {
+    .layout { padding: 16px; }
+    .topbar-inner { padding: 12px 16px; }
+    .back-btn { padding: 7px 12px; font-size: 14px; }
+    .topbar-title { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">← 返回</a>
+    <span class="topbar-title">博客 / 动态</span>
+  </div>
+</nav>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">🌙</button>
+<button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
+
+<div class="layout">
+  <div class="main-head">
+    <div>
+      <h2>更新日志 & 文章</h2>
+      <span class="count-text" id="countText"></span>
+    </div>
+  </div>
+  <div class="blog-list" id="blogList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BLOGS = [
+  {
+    id: "v1-0-0",
+    date: "2026-01-05",
+    title: "v1.0.0 正式发布",
+    summary: "站点完成全面重构：新增公共样式、深色/浅色主题切换、返回顶部、PWA 支持；热门网站扩充多个分类；作品页支持多文件与下载统计。",
+    tags: ["更新日志", "里程碑"]
+  },
+  {
+    id: "v0-2-2",
+    date: "2025-12-28",
+    title: "v0.2.2 新增 Nexus Mods 与 Desktops.exe",
+    summary: "游戏平台新增 Nexus Mods（N网）；软件下载新增 Desktops.exe；同时新增独立的「作品」子页面。",
+    tags: ["更新日志"]
+  },
+  {
+    id: "v0-2-1",
+    date: "2025-12-20",
+    title: "v0.2.1 新增 Minecraft 专区与 AI 专区",
+    summary: "热门网站新增视频直播、Minecraft 专区、AI 专区，并加入 B站、QQ邮箱 等常用网站。",
+    tags: ["更新日志"]
+  },
+  {
+    id: "hello-world",
+    date: "2025-12-15",
+    title: "站点上线啦",
+    summary: "个人主页初版上线，包含首页古诗、功能区、更新历史等基础模块。",
+    tags: ["随笔"]
+  }
+];
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", "\"": "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+function renderBlogs() {
+  const list = document.getElementById("blogList");
+  const countText = document.getElementById("countText");
+  countText.textContent = `共 ${BLOGS.length} 篇`;
+
+  if (BLOGS.length === 0) {
+    list.innerHTML = `<div class="empty-state">暂无文章，敬请期待</div>`;
+    return;
+  }
+
+  list.innerHTML = BLOGS.map(blog => `
+    <article class="blog-card">
+      <div class="blog-date">${escapeHtml(blog.date)}</div>
+      <div class="blog-title">${escapeHtml(blog.title)}</div>
+      <div class="blog-summary">${escapeHtml(blog.summary)}</div>
+      <div class="blog-tags">
+        ${blog.tags.map(t => `<span class="blog-tag">${escapeHtml(t)}</span>`).join("")}
+      </div>
+    </article>
+  `).join("");
+}
+
+/* 主题切换 */
+const themeKey = "houdlin_theme";
+const themeToggle = document.getElementById("themeToggle");
+function applyTheme(theme) {
+  if (theme === "light") {
+    document.documentElement.setAttribute("data-theme", "light");
+    themeToggle.textContent = "☀️";
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+    themeToggle.textContent = "🌙";
+  }
+}
+function initTheme() {
+  const saved = localStorage.getItem(themeKey);
+  applyTheme(saved === "light" ? "light" : "dark");
+}
+themeToggle.addEventListener("click", () => {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  const next = isLight ? "dark" : "light";
+  applyTheme(next);
+  localStorage.setItem(themeKey, next);
+});
+
+/* 返回顶部 */
+const backToTop = document.getElementById("backToTop");
+window.addEventListener("scroll", () => {
+  backToTop.classList.toggle("show", window.scrollY > 200);
+}, { passive: true });
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* PWA */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(console.error);
+}
+
+initTheme();
+renderBlogs();
+</script>
+
+</body>
+</html>

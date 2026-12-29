@@ -3,65 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="houdlin 个人作品展示页，提供 SolidWorks 零件文件下载与 SHA256 校验。">
+<meta name="keywords" content="houdlin, 作品, SolidWorks, SLDPRT, 下载, SHA256">
+<meta name="author" content="houdlin">
 <title>作品 · houdlin</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="common.css">
 <style>
-  :root {
-    --bg: #0b0d12;
-    --bg-soft: #12151d;
-    --card: #161a24;
-    --border: #232838;
-    --text: #e8eaf0;
-    --muted: #8b94a7;
-    --accent: #5b8cff;
-    --accent-soft: rgba(91,140,255,.12);
-    --radius: 16px;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
-
-  /* 顶部栏 */
-  .topbar {
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(11,13,18,.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar-inner {
-    max-width: 1200px; margin: 0 auto;
-    padding: 14px 24px;
-    display: flex; align-items: center; gap: 16px;
-  }
-  .back-btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    color: var(--text); text-decoration: none;
-    font-size: 15px; font-weight: 600;
-    padding: 8px 16px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--bg-soft);
-    transition: border-color .2s, color .2s, transform .15s;
-    flex-shrink: 0;
-  }
-  .back-btn:hover {
-    border-color: rgba(91,140,255,.5);
-    color: var(--accent);
-    transform: translateX(-2px);
-  }
-  .topbar-title { font-size: 15px; font-weight: 600; white-space: nowrap; }
-
-  /* 主体 */
   .layout {
     max-width: 1200px;
     margin: 0 auto;
     padding: 24px;
   }
+
   .main-head {
     display: flex;
     align-items: center;
@@ -72,26 +27,23 @@
   .main-head h2 { font-size: 20px; letter-spacing: -.01em; }
   .count-text { font-size: 13px; color: var(--muted); }
 
-  /* 作品卡片 */
   .works-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 18px;
   }
+
   .work-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
     padding: 22px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    transition: transform .2s, border-color .2s, box-shadow .2s;
+    gap: 14px;
   }
-  .work-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(91,140,255,.4);
-    box-shadow: 0 14px 32px rgba(0,0,0,.35);
+
+  .work-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
   }
   .work-icon {
     width: 52px; height: 52px;
@@ -99,28 +51,83 @@
     background: linear-gradient(135deg, #1e2a4a, #2a1e4a);
     display: flex; align-items: center; justify-content: center;
     font-size: 26px;
+    flex-shrink: 0;
   }
+  .work-title { min-width: 0; }
   .work-name { font-size: 17px; font-weight: 600; }
-  .work-desc {
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-  .work-hash {
+  .work-desc { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  .work-meta {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
     color: var(--muted);
+  }
+  .work-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .work-files { display: flex; flex-direction: column; gap: 10px; }
+  .work-file {
     background: var(--bg-soft);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .work-file-name {
+    font-size: 13px;
+    font-weight: 600;
     word-break: break-all;
   }
-  .work-hash-label { font-weight: 600; color: var(--text); }
+  .work-hash-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .work-hash {
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-all;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .work-hint {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .work-hint strong { color: var(--text); }
+
+  .work-actions { margin-top: auto; }
   .download-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     padding: 10px 18px;
     border-radius: 10px;
     background: var(--accent);
@@ -131,7 +138,6 @@
     border: none;
     cursor: pointer;
     transition: transform .15s, opacity .15s;
-    margin-top: auto;
   }
   .download-btn:hover { transform: translateY(-2px); }
   .download-btn.disabled {
@@ -140,8 +146,8 @@
     border: 1px solid var(--border);
     cursor: not-allowed;
   }
+  .download-btn.disabled:hover { transform: none; }
 
-  /* 空状态 */
   .empty-state {
     text-align: center;
     padding: 80px 20px;
@@ -151,13 +157,14 @@
     border-radius: var(--radius);
   }
 
-  /* 移动端 */
   @media (max-width: 768px) {
     .layout { padding: 16px; }
     .works-grid { grid-template-columns: 1fr; }
     .topbar-title { display: none; }
     .topbar-inner { padding: 12px 16px; }
     .back-btn { padding: 7px 12px; font-size: 14px; }
+    .theme-toggle { right: 16px; top: 16px; }
+    .back-to-top { right: 16px; bottom: 16px; }
   }
 </style>
 </head>
@@ -171,6 +178,12 @@
   </div>
 </nav>
 
+<!-- ===== 主题切换 ===== -->
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">🌙</button>
+
+<!-- ===== 返回顶部 ===== -->
+<button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
+
 <!-- ===== 主体 ===== -->
 <div class="layout">
   <div class="main-head">
@@ -181,6 +194,9 @@
   </div>
   <div class="works-grid" id="worksGrid"></div>
 </div>
+
+<!-- ===== 轻提示 ===== -->
+<div class="toast" id="toast"></div>
 
 <script>
 /* ============================================================
@@ -193,21 +209,174 @@ const WORKS = [
     name: "零件2.SLDPRT",
     desc: "SolidWorks 零件文件",
     icon: "🔩",
-    sha256: "d63f3be7521690bccc0b7e76f27f78304d16a0050327f60b1c50b924c46e54ff",
-    // GitHub Release 下载地址（有有效期，失效后需替换）
-    url: "https://release-assets.githubusercontent.com/github-production-release-asset/1516123652/3efb9d5c-854e-410c-9286-ec78d1894915?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-29T09%3A06%3A51Z&rscd=attachment%3B+filename%3D2.SLDPRT&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&ske=2026-12-29T09%3A06%3A51Z&sks=b&skv=2018-11-09&sig=f%2FTxGUvharnI6QXLIkI%2FsACWnv4blCpwNRCoEOaHQsY%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODUzMjUxNSwibmJmIjoxNzk4NTMyMjE1LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.WHcXixSZ2oeX5oJQgl55GhtQitnKaGK3QuiU44vtC10&response-content-disposition=attachment%3B%20filename%3D2.SLDPRT&response-content-type=application%2Foctet-stream"
+    size: "1.8 MB",
+    date: "2025-01-15",
+    downloads: 0,
+    files: [
+      {
+        name: "零件2.SLDPRT",
+        sha256: "d63f3be7521690bccc0b7e76f27f78304d16a0050327f60b1c50b924c46e54ff",
+        // GitHub Release 下载地址（有有效期，失效后需替换）
+        url: "https://release-assets.githubusercontent.com/github-production-release-asset/1516123652/3efb9d5c-854e-410c-9286-ec78d1894915?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-29T09%3A06%3A51Z&rscd=attachment%3B+filename%3D2.SLDPRT&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&ske=2026-12-29T09%3A06%3A51Z&sks=b&skv=2018-11-09&sig=f%2FTxGUvharnI6QXLIkI%2FsACWnv4blCpwNRCoEOaHQsY%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwiZXhwIjoxNzk4NTMyNTE1LCJuYmYiOjE3OTg1MzIyMTUsInBhdGgiOiJyZWxlYXNlYXNzZXRwcm9kdWN0aW9uLmJsb2IuY29yZS53aW5kb3dzLm5ldCJ9.WHcXixSZ2oeX5oJQgl55GhtQitnKaGK3QuiU44vtC10&response-content-disposition=attachment%3B%20filename%3D2.SLDPRT&response-content-type=application%2Foctet-stream"
+      }
+    ]
+  },
+  {
+    id: "part3-sldprt",
+    name: "零件3.SLDPRT",
+    desc: "SolidWorks 零件文件（示例）",
+    icon: "⚙️",
+    size: "2.4 MB",
+    date: "2025-02-20",
+    downloads: 0,
+    files: [
+      {
+        name: "零件3.SLDPRT",
+        sha256: "e1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+        url: "#"
+      }
+    ]
   }
 ];
 
+/* ============================================================
+   工具函数
+   ============================================================ */
 function escapeHtml(str) {
   return String(str).replace(/[&<"']/g, m => ({
     "&": "&amp;", "<": "&lt;", "\"": "&quot;", "'": "&#39;"
   }[m]));
 }
 
+function $(id) { return document.getElementById(id); }
+
+/* ===== 主题切换 ===== */
+const themeKey = "houdlin_theme";
+const themeToggle = $("themeToggle");
+
+function applyTheme(theme) {
+  if (theme === "light") {
+    document.documentElement.setAttribute("data-theme", "light");
+    themeToggle.textContent = "☀️";
+    themeToggle.setAttribute("aria-label", "切换为深色主题");
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+    themeToggle.textContent = "🌙";
+    themeToggle.setAttribute("aria-label", "切换为浅色主题");
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(themeKey);
+  if (saved) {
+    applyTheme(saved);
+  } else {
+    applyTheme("dark");
+  }
+}
+
+themeToggle.addEventListener("click", () => {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  const next = isLight ? "dark" : "light";
+  applyTheme(next);
+  localStorage.setItem(themeKey, next);
+});
+
+/* ===== 返回顶部 ===== */
+const backToTop = $("backToTop");
+const SCROLL_THRESHOLD = 200;
+
+function updateBackToTop() {
+  if (window.scrollY > SCROLL_THRESHOLD) {
+    backToTop.classList.add("show");
+  } else {
+    backToTop.classList.remove("show");
+  }
+}
+
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+window.addEventListener("scroll", updateBackToTop, { passive: true });
+
+/* ===== 轻提示 ===== */
+const toast = $("toast");
+let toastTimer = null;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+/* ===== 复制 SHA256 ===== */
+async function copyToClipboard(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(`${label || "SHA256"} 已复制到剪贴板`);
+  } catch (err) {
+    // 降级方案
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand("copy");
+      showToast(`${label || "SHA256"} 已复制到剪贴板`);
+    } catch (e) {
+      showToast("复制失败，请手动复制");
+    }
+    document.body.removeChild(textarea);
+  }
+}
+
+/* ===== 下载计数器 ===== */
+function getDownloadKey(id) { return `houdlin_downloads_${id}`; }
+
+function getDownloadCount(work) {
+  const raw = localStorage.getItem(getDownloadKey(work.id));
+  if (raw === null) return work.downloads || 0;
+  const n = parseInt(raw, 10);
+  return Number.isNaN(n) ? work.downloads || 0 : n;
+}
+
+function incrementDownloadCount(id) {
+  const key = getDownloadKey(id);
+  const current = parseInt(localStorage.getItem(key) || "0", 10) || 0;
+  const next = current + 1;
+  localStorage.setItem(key, String(next));
+  return next;
+}
+
+function updateDownloadDisplay(id, newCount) {
+  const badge = $(`dl-count-${id}`);
+  if (badge) badge.textContent = newCount;
+}
+
+/* ===== 渲染作品 ===== */
+function renderFileItem(file, workId) {
+  const name = escapeHtml(file.name || "");
+  const hash = escapeHtml(file.sha256 || "");
+  return `
+    <div class="work-file">
+      <div class="work-file-name">${name}</div>
+      <div class="work-hash-row">
+        <span class="work-hash" title="SHA256">${hash}</span>
+        <button class="copy-btn" type="button" data-copy="${hash}" data-label="${name}">
+          📋 复制 SHA256
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 function renderWorks() {
-  const grid = document.getElementById("worksGrid");
-  const countText = document.getElementById("countText");
+  const grid = $("worksGrid");
+  const countText = $("countText");
   countText.textContent = `共 ${WORKS.length} 个`;
 
   if (WORKS.length === 0) {
@@ -216,26 +385,74 @@ function renderWorks() {
   }
 
   grid.innerHTML = WORKS.map(work => {
-    const hasUrl = work.url && work.url !== "#";
+    const primaryFile = work.files && work.files[0] ? work.files[0] : { url: "#", sha256: "" };
+    const hasUrl = primaryFile.url && primaryFile.url !== "#";
+    const count = getDownloadCount(work);
+
     return `
-      <div class="work-card">
-        <div class="work-icon">${work.icon || "📦"}</div>
-        <div class="work-name">${escapeHtml(work.name)}</div>
-        <div class="work-desc">${escapeHtml(work.desc || "")}</div>
-        <div class="work-hash">
-          <span class="work-hash-label">SHA256</span>
-          <span>${escapeHtml(work.sha256 || "")}</span>
+      <div class="card work-card card-hover fade-in">
+        <div class="work-header">
+          <div class="work-icon">${work.icon || "📦"}</div>
+          <div class="work-title">
+            <div class="work-name">${escapeHtml(work.name)}</div>
+            <div class="work-desc">${escapeHtml(work.desc || "")}</div>
+          </div>
         </div>
-        ${hasUrl
-          ? `<a class="download-btn" href="${escapeHtml(work.url)}" download>⬇ 下载</a>`
-          : `<button class="download-btn disabled" type="button" disabled>待上传</button>`
-        }
+
+        <div class="work-meta">
+          <span>📄 ${escapeHtml(work.size || "")}</span>
+          <span>📅 ${escapeHtml(work.date || "")}</span>
+          <span>⬇️ 下载 <strong id="dl-count-${escapeHtml(work.id)}">${count}</strong> 次</span>
+        </div>
+
+        <div class="work-files">
+          ${(work.files || []).map(f => renderFileItem(f, work.id)).join("")}
+        </div>
+
+        <div class="work-hint">
+          <strong>💡 下载前校验 SHA256：</strong>请核对下载后的文件哈希与上方 SHA256 一致，确保文件未被篡改。<br>
+          <strong>⚠️ 链接失效：</strong>GitHub Release 下载链接可能过期，如遇失效请反馈更新。
+        </div>
+
+        <div class="work-actions">
+          ${hasUrl
+            ? `<a class="download-btn" href="${escapeHtml(primaryFile.url)}" download data-work-id="${escapeHtml(work.id)}">⬇ 下载</a>`
+            : `<button class="download-btn disabled" type="button" disabled>待上传</button>`
+          }
+        </div>
       </div>
     `;
   }).join("");
+
+  // 绑定下载按钮事件
+  document.querySelectorAll(".download-btn[data-work-id]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const id = btn.dataset.workId;
+      const newCount = incrementDownloadCount(id);
+      updateDownloadDisplay(id, newCount);
+      // 允许默认下载行为继续
+    });
+  });
+
+  // 绑定复制按钮事件
+  document.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const text = btn.dataset.copy;
+      const label = btn.dataset.label;
+      if (text) copyToClipboard(text, label);
+    });
+  });
 }
 
+/* ===== 初始化 ===== */
+initTheme();
 renderWorks();
+updateBackToTop();
+
+/* ===== PWA Service Worker 注册 ===== */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(console.error);
+}
 </script>
 
 </body>
