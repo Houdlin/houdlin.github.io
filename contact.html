@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>联系我 · houdlin</title>
+<style>
+  /* ============================================================
+     全局 CSS 变量（与首页一致）
+     ============================================================ */
+  :root {
+    --bg: #0b0d12;
+    --bg-soft: #12151d;
+    --card: #161a24;
+    --border: #232838;
+    --text: #e8eaf0;
+    --muted: #8b94a7;
+    --accent: #5b8cff;
+    --accent-soft: rgba(91,140,255,.12);
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ===== 顶部栏：返回 + 标题 ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11,13,18,.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1000px; margin: 0 auto;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--text); text-decoration: none;
+    font-size: 15px; font-weight: 600;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    transition: border-color .2s, color .2s, transform .15s;
+  }
+  .back-btn:hover {
+    border-color: rgba(91,140,255,.5);
+    color: var(--accent);
+    transform: translateX(-2px);
+  }
+  .topbar-title { font-size: 14px; color: var(--muted); }
+
+  /* ===== 主体 ===== */
+  .wrap {
+    max-width: 720px; margin: 0 auto;
+    padding: 64px 24px 80px;
+  }
+  .page-head { text-align: center; margin-bottom: 44px; }
+  .page-head h1 {
+    font-size: clamp(28px, 5vw, 40px);
+    letter-spacing: -.02em; font-weight: 800;
+  }
+  .page-head h1 .grad {
+    background: linear-gradient(90deg, var(--accent), #8ab4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .page-head p {
+    color: var(--muted); font-size: 15px; margin-top: 10px;
+  }
+
+  /* 卡片 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 22px;
+  }
+  .card h2 {
+    font-size: 16px; letter-spacing: .04em;
+    color: var(--muted); font-weight: 600;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .icon {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* 邮箱行 */
+  .email-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .email-link {
+    font-size: 18px; font-weight: 600;
+    color: var(--accent); text-decoration: none;
+    word-break: break-all;
+  }
+  .email-link:hover { text-decoration: underline; }
+  .copy-btn {
+    padding: 8px 18px; border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft); color: var(--text);
+    font-size: 13px; cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .copy-btn:hover { border-color: rgba(91,140,255,.5); color: var(--accent); }
+
+  /* 空闲时间列表 */
+  .time-list { list-style: none; }
+  .time-list li {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding: 12px 0;
+    border-bottom: 1px dashed rgba(255,255,255,.06);
+    font-size: 15px;
+  }
+  .time-list li:last-child { border-bottom: none; }
+  .time-list .day { color: var(--text); }
+  .time-list .hours { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .note { color: var(--muted); font-size: 14px; margin-top: 16px; }
+
+  /* 移动端适配 */
+  @media (max-width: 640px) {
+    .wrap { padding: 44px 20px 60px; }
+    .topbar-title { display: none; }
+    .email-row { flex-direction: column; align-items: flex-start; }
+    .time-list li { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部栏 ===== -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">← 返回</a>
+    <span class="topbar-title">联系我 · houdlin</span>
+  </div>
+</nav>
+
+<!-- ===== 主体 ===== -->
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>联系 <span class="grad">houdlin</span></h1>
+    <p>有想法、有问题或想合作，欢迎通过下面的方式找我。</p>
+  </div>
+
+  <!-- 邮箱 -->
+  <section class="card">
+    <h2><span class="icon"></span>我的邮箱</h2>
+    <div class="email-row">
+      <a class="email-link" id="emailLink" href="mailto:jingduouo@163.com">jingduouo@163.com</a>
+      <button class="copy-btn" id="copyBtn" type="button">复制邮箱</button>
+    </div>
+    <p class="note">发邮件时请简单说明来意，我会尽快回复。</p>
+  </section>
+
+  <!-- 空闲时间 -->
+  <section class="card">
+    <h2><span class="icon"></span>我的空闲时间</h2>
+    <ul class="time-list">
+      <li>
+        <span class="day">周五晚上</span>
+        <span class="hours">19:00 之后</span>
+      </li>
+      <li>
+        <span class="day">周末</span>
+        <span class="hours">全天，一般都在线</span>
+      </li>
+      <li>
+        <span class="day">周一至周四</span>
+        <span class="hours">随机在线</span>
+      </li>
+    </ul>
+    <p class="note">以上时间为大致在线时段，邮件不受时间限制，看到会回复。</p>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+   复制邮箱功能
+   ------------------------------------------------------------
+   优先用现代 Clipboard API；若不支持（如非 HTTPS 环境），
+   回退到 textarea + execCommand("copy") 旧方案。
+   ============================================================ */
+const copyBtn   = document.getElementById("copyBtn");
+const emailLink = document.getElementById("emailLink");
+
+copyBtn.addEventListener("click", async () => {
+  const email = emailLink.textContent.trim();
+  try {
+    await navigator.clipboard.writeText(email);
+    copyBtn.textContent = "已复制 ✓";
+  } catch (e) {
+    // 回退方案
+    const ta = document.createElement("textarea");
+    ta.value = email;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    copyBtn.textContent = "已复制 ✓";
+  }
+  setTimeout(() => { copyBtn.textContent = "复制邮箱"; }, 1800);
+});
+</script>
+
+</body>
+</html>

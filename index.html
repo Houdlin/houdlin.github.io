@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首页 · houdlin</title>
+<style>
+  /* ============================================================
+     全局 CSS 变量：统一管理颜色与圆角
+     ============================================================ */
+  :root {
+    --bg: #0b0d12;              /* 页面主背景 */
+    --bg-soft: #12151d;         /* 次级背景（页脚、按钮底色） */
+    --card: #161a24;            /* 卡片背景 */
+    --border: #232838;          /* 边框/分割线 */
+    --text: #e8eaf0;            /* 主文字 */
+    --muted: #8b94a7;           /* 次要文字 */
+    --accent: #5b8cff;          /* 强调色 */
+    --accent-soft: rgba(91,140,255,.12);
+    --radius: 16px;             /* 统一圆角 */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }         /* 锚点跳转平滑滚动 */
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶部古诗栏 ===== */
+  .poem-bar {
+    text-align: center;
+    padding: 22px 24px 10px;      /* 底部收紧，贴近分割线 */
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(91,140,255,.06), transparent);
+  }
+  .poem-bar .poem {
+    font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+    font-size: clamp(16px, 2.4vw, 22px);
+    letter-spacing: .12em;
+    color: var(--text);
+  }
+  .poem-bar .poem span { color: var(--accent); }
+
+  /* ===== Hero 问候区 ===== */
+  .hero {
+    padding: 90px 0 70px;
+    position: relative;
+    text-align: center;
+  }
+  /* 顶部径向光晕装饰 */
+  .hero::before {
+    content: "";
+    position: absolute; top: -60px; left: 50%;
+    width: 620px; height: 420px; transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(91,140,255,.16), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(91,140,255,.25);
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 24px;
+  }
+  .hero-badge .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(91,140,255,.25);
+  }
+  .hero h1 {
+    font-size: clamp(30px, 5.5vw, 50px);
+    line-height: 1.2; letter-spacing: -.03em; font-weight: 800;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(90deg, var(--accent), #8ab4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p {
+    color: var(--muted); font-size: 17px;
+    margin: 18px auto 0; max-width: 560px;
+  }
+
+  /* ===== 按钮组 ===== */
+  .btn-group {
+    display: flex; justify-content: center;
+    gap: 14px; flex-wrap: wrap;
+    margin-top: 36px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 26px; border-radius: 10px;
+    font-weight: 600; font-size: 15px; text-decoration: none;
+    transition: transform .15s, opacity .15s, border-color .2s, color .2s;
+    cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost {
+    color: var(--text); border: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+  .btn-ghost:hover { border-color: rgba(91,140,255,.5); color: var(--accent); }
+
+  /* ===== 通用内容区 ===== */
+  .section { padding: 30px 0; }
+  .section-head { margin: 50px 0 24px; text-align: center; }
+  .section-head h2 { font-size: 22px; letter-spacing: -.01em; }
+  .section-head p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .placeholder-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .placeholder-card {
+    background: var(--card); border: 1px dashed var(--border);
+    border-radius: var(--radius); padding: 28px 20px;
+    color: var(--muted); font-size: 14px; text-align: center;
+  }
+  .placeholder-card strong { color: var(--text); display: block; margin-bottom: 6px; }
+
+  /* ===== 可点击的功能卡片 ===== */
+  .feature-link {
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .2s, transform .15s, color .2s;
+  }
+  .feature-link:hover {
+    border-color: rgba(91,140,255,.5);
+    transform: translateY(-3px);
+    color: var(--accent);
+  }
+  .feature-link:hover strong { color: var(--accent); }
+
+  /* ===== 底部页脚 ===== */
+  footer {
+    margin-top: 70px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+  .footer-inner {
+    max-width: 1000px; margin: 0 auto; padding: 48px 24px 36px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+  }
+  .footer-col h3 {
+    font-size: 15px; letter-spacing: .04em; margin-bottom: 16px;
+    color: var(--text);
+  }
+  .footer-col p, .footer-col li {
+    color: var(--muted); font-size: 14px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,.05); }
+  .footer-col li:last-child { border-bottom: none; }
+  .footer-col li .ver {
+    color: var(--accent); font-weight: 600; margin-right: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .footer-links { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; }
+  .footer-links a { color: var(--text); text-decoration: none; font-size: 14px; }
+  .footer-links a:hover { color: var(--accent); }
+  .copyright {
+    max-width: 1000px; margin: 0 auto; padding: 0 24px 28px;
+    color: var(--muted); font-size: 13px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+
+  /* ===== 更新公告弹窗 ===== */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 480px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    animation: pop .22s ease;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 4px; }
+  .modal .ver-tag {
+    display: inline-block; font-size: 12px; color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px;
+    padding: 2px 10px; margin-bottom: 16px;
+  }
+  .modal ul { list-style: none; margin-bottom: 22px; }
+  .modal li {
+    color: var(--muted); font-size: 14px; padding: 6px 0 6px 18px;
+    position: relative;
+  }
+  .modal li::before {
+    content: "·"; position: absolute; left: 4px; color: var(--accent);
+    font-weight: bold;
+  }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .modal .btn { padding: 9px 20px; font-size: 14px; }
+
+  /* ===== 移动端适配 ===== */
+  @media (max-width: 640px) {
+    .hero { padding: 64px 0 50px; }
+    .btn-group { flex-direction: column; align-items: center; }
+    .btn { width: 100%; justify-content: center; max-width: 280px; }
+    .footer-inner { grid-template-columns: 1fr; gap: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部古诗 ===== -->
+<div class="poem-bar">
+  <div class="poem">忽如一夜<span>春风</span>来，千树万树<span>梨花</span>开</div>
+</div>
+
+<!-- ===== Hero 问候区 ===== -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-badge">
+      <span class="dot"></span> 欢迎来到 houdlin 的主页
+    </div>
+    <h1>待开发，<span class="grad">欢迎建言献策</span></h1>
+    <p>这里是我的作品与动态页面。向下滑动可以看到开发信息和更新历史。</p>
+
+    <div class="btn-group">
+      <a class="btn btn-primary" href="#features">进入功能区</a>
+      <a class="btn btn-ghost" href="#about">关于我</a>
+      <a class="btn btn-ghost" href="contact.html">联系我</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 功能区 ===== -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <h2>功能区</h2>
+      <p>预留区域，后续放置具体功能入口</p>
+    </div>
+    <div class="placeholder-grid">
+      <!-- 功能一：热门网站，点击跳转到 hot-sites.html -->
+      <a class="placeholder-card feature-link" href="hot-sites.html">
+        <strong>热门网站</strong>
+        常用网站导航，支持分类与收藏
+      </a>
+      <div class="placeholder-card"><strong>功能二</strong>占位卡片，待填充</div>
+      <div class="placeholder-card"><strong>功能三</strong>占位卡片，待填充</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 关于 ===== -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="section-head">
+      <h2>关于</h2>
+      <p>预留区域，后续补充个人介绍</p>
+    </div>
+    <div class="placeholder-card" style="max-width:720px;margin:0 auto;">
+      这里写两句话介绍自己，或放一段标语。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 页脚 ===== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h3>开发信息</h3>
+      <p>作者：houdlin<br>技术：纯 HTML / CSS / JavaScript<br>部署：GitHub Pages</p>
+      <div class="footer-links">
+        <a href="mailto:jingduouo@163.com">邮箱</a>
+        <a href="https://github.com/houdlin" target="_blank">GitHub</a>
+        <a href="contact.html">联系我</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h3>更新历史</h3>
+      <ul id="changelog">
+        <li><span class="ver">v0.1.0</span>首页初版上线</li>
+        <li><span class="ver">v0.0.1</span>项目初始化</li>
+      </ul>
+    </div>
+  </div>
+  <div class="copyright">
+    <span>© 2026 houdlin</span>
+    <span>保留所有权利</span>
+  </div>
+</footer>
+
+<!-- ===== 更新公告弹窗 ===== -->
+<div class="modal-mask" id="updateModal">
+  <div class="modal">
+    <h3>更新公告</h3>
+    <span class="ver-tag" id="modalVersion">v0.1.0</span>
+    <ul id="modalChanges"><li>首页初版上线</li></ul>
+    <div class="actions">
+      <button class="btn btn-primary" id="modalClose">知道了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   更新公告弹窗逻辑
+   ------------------------------------------------------------
+   每次发布新版本时，只需改 CURRENT_VERSION 和 UPDATE_NOTES。
+   用户刷新页面时若本地记录版本与 CURRENT_VERSION 不一致，
+   就自动弹出一次公告（同浏览器同版本只弹一次）。
+   ============================================================ */
+
+// 当前最新版本号
+const CURRENT_VERSION = "0.1.0";
+
+// 各版本更新内容，key 为版本号，value 为条目数组
+const UPDATE_NOTES = {
+  "0.1.0": ["首页初版上线", "加入顶部古诗与问候语", "底部加入开发信息与更新历史"],
+  "0.0.1": ["项目初始化"]
+};
+
+// 缓存弹窗节点
+const modalMask    = document.getElementById("updateModal");
+const modalVersion = document.getElementById("modalVersion");
+const modalChanges = document.getElementById("modalChanges");
+const modalClose   = document.getElementById("modalClose");
+
+/** 打开公告弹窗并渲染当前版本的更新条目 */
+function openUpdateModal() {
+  modalVersion.textContent = "v" + CURRENT_VERSION;
+  modalChanges.innerHTML = "";
+  (UPDATE_NOTES[CURRENT_VERSION] || []).forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    modalChanges.appendChild(li);
+  });
+  modalMask.classList.add("show");
+}
+
+/** 关闭公告弹窗 */
+function closeUpdateModal() {
+  modalMask.classList.remove("show");
+}
+
+modalClose.addEventListener("click", closeUpdateModal);
+
+// 点遮罩空白处关闭
+modalMask.addEventListener("click", (e) => {
+  if (e.target === modalMask) closeUpdateModal();
+});
+
+// 页面加载完成后检查是否需要弹公告
+window.addEventListener("load", () => {
+  const seen = localStorage.getItem("seenUpdateVersion");
+  if (seen !== CURRENT_VERSION) {
+    setTimeout(() => openUpdateModal(), 600);
+    modalClose.addEventListener("click", () => {
+      localStorage.setItem("seenUpdateVersion", CURRENT_VERSION);
+    }, { once: true });
+  }
+});
+</script>
+
+</body>
+</html>

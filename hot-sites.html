@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>热门网站 · houdlin</title>
+<style>
+  /* ============================================================
+     全局 CSS 变量（与首页一致）
+     ============================================================ */
+  :root {
+    --bg: #0b0d12;
+    --bg-soft: #12151d;
+    --card: #161a24;
+    --border: #232838;
+    --text: #e8eaf0;
+    --muted: #8b94a7;
+    --accent: #5b8cff;
+    --accent-soft: rgba(91,140,255,.12);
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ============================================================
+     顶部栏：返回 + 标题 + 搜索框
+     ============================================================ */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11,13,18,.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 14px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--text); text-decoration: none;
+    font-size: 15px; font-weight: 600;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    transition: border-color .2s, color .2s, transform .15s;
+    flex-shrink: 0;
+  }
+  .back-btn:hover {
+    border-color: rgba(91,140,255,.5);
+    color: var(--accent);
+    transform: translateX(-2px);
+  }
+  .topbar-title {
+    font-size: 15px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .search-box {
+    margin-left: auto;
+    width: 260px;
+    flex-shrink: 0;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 9px 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--muted); }
+
+  /* ============================================================
+     主体布局：左侧分类栏 + 右侧内容
+     ============================================================ */
+  .layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  /* 左侧分类栏 */
+  .sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    position: sticky;   /* 滚动时吸顶跟随 */
+    top: 90px;
+  }
+  .sidebar-title {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .1em;
+    margin-bottom: 12px;
+    padding: 0 12px;
+  }
+  .cat-list {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .cat-item {
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; gap: 8px;
+    transition: background .2s, color .2s;
+    user-select: none;
+  }
+  .cat-item:hover { background: var(--bg-soft); color: var(--text); }
+  .cat-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cat-icon { font-size: 15px; }
+
+  /* 右侧主内容区 */
+  .main { flex: 1; min-width: 0; }
+  .main-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .main-head h2 { font-size: 20px; letter-spacing: -.01em; }
+  .count-text { font-size: 13px; color: var(--muted); }
+
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  /* ============================================================
+     网站卡片
+     ------------------------------------------------------------
+     上下两段：
+       上段 .site-link  —— 整块可点击，点击跳转到目标网站
+       下段 .fav-bar    —— 常驻卡片底部，放收藏星形按钮
+     url 为空的卡片上段用 <div class="site-link disabled">，不可跳转。
+     ============================================================ */
+  .site-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .site-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(91,140,255,.4);
+    box-shadow: 0 14px 32px rgba(0,0,0,.35);
+  }
+  .site-link {
+    display: block;
+    padding: 22px 18px 18px;
+    text-decoration: none;
+    color: inherit;
+    flex: 1;
+  }
+  .site-link.disabled { cursor: default; }
+
+  /* 审核卡片：禁止文本选中、禁用系统长按菜单，避免干扰长按删除 */
+  .audit-card {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* ============================================================
+     网站图标：真实 favicon + emoji 兜底
+     ------------------------------------------------------------
+     .site-icon 是 52x52 圆角容器，默认显示 emoji（.fallback）；
+     真实 favicon（.site-favicon）叠在上面、初始透明；
+     加载成功后给容器加 .loaded，隐藏 emoji 并淡入图片；
+     加载失败则移除图片，emoji 保持显示。
+     ============================================================ */
+  .site-icon {
+    position: relative;
+    width: 52px; height: 52px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #1e2a4a, #2a1e4a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .site-icon .fallback {
+    line-height: 1;
+    user-select: none;
+  }
+  .site-icon.loaded .fallback { display: none; }
+  .site-icon .site-favicon {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+  .site-icon.loaded .site-favicon { opacity: 1; }
+
+  .site-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .site-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    word-break: break-all;
+  }
+
+  /* ============================================================
+     收藏栏：常驻卡片底部
+     ============================================================ */
+  .fav-bar {
+    height: 44px;
+    background: rgba(91,140,255,.08);
+    border-top: 1px solid rgba(91,140,255,.18);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .star-btn {
+    background: none; border: none;
+    cursor: pointer; padding: 4px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .15s;
+  }
+  .star-btn:hover { transform: scale(1.18); }
+  .star-btn svg {
+    width: 22px; height: 22px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transition: fill .2s, stroke .2s;
+  }
+  .star-btn.active svg {
+    fill: #ffd54f;
+    stroke: #ffd54f;
+  }
+
+  /* ============================================================
+     审核区投票栏：😍 / 😠 + 计数
+     ============================================================ */
+  .vote-bar {
+    height: 48px;
+    background: rgba(91,140,255,.08);
+    border-top: 1px solid rgba(91,140,255,.18);
+    display: flex; align-items: center; justify-content: center;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+  .vote-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    transition: background .2s, border-color .2s, color .2s;
+  }
+  .vote-btn:hover { background: rgba(255,255,255,.04); }
+  .vote-btn .count {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+  .vote-btn .emoji {
+    display: inline-block;
+    font-size: 19px;
+    line-height: 1;
+  }
+  /* 每次点击给 emoji 播一次放大动画 */
+  .vote-btn .emoji.pop { animation: popEmoji .35s ease; }
+  @keyframes popEmoji {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.6); }
+    100% { transform: scale(1); }
+  }
+  .vote-btn.active.like {
+    color: #ff6b6b;
+    border-color: rgba(255,107,107,.4);
+    background: rgba(255,107,107,.12);
+  }
+  .vote-btn.active.dislike {
+    color: #ffa94d;
+    border-color: rgba(255,169,77,.4);
+    background: rgba(255,169,77,.12);
+  }
+
+  /* ============================================================
+     “更多”贡献卡片 / 空状态
+     ============================================================ */
+  .more-card {
+    border-style: dashed;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 170px;
+    cursor: pointer;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .more-card .site-icon {
+    background: var(--bg-soft);
+    border: 1px dashed var(--border);
+    margin: 0 auto 12px;
+  }
+  .more-card .site-name { color: var(--muted); }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  /* ============================================================
+     弹窗（通用）
+     ============================================================ */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    animation: pop .22s ease;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 12px; }
+  .modal p { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+  .modal .actions {
+    display: flex; justify-content: flex-end; gap: 10px;
+    margin-top: 20px;
+  }
+
+  /* 表单字段 */
+  .form-field { margin-bottom: 16px; }
+  .form-field label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .form-field input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-field input:focus { border-color: var(--accent); }
+  .form-error {
+    color: #ff6b6b;
+    font-size: 13px;
+    min-height: 20px;
+    margin-bottom: 8px;
+  }
+
+  /* 通用按钮 */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 10px;
+    font-weight: 600; font-size: 14px;
+    text-decoration: none; cursor: pointer;
+    border: none;
+    transition: transform .15s, opacity .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost {
+    background: var(--bg-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-danger { background: #ff6b6b; color: #fff; }
+
+  /* ============================================================
+     移动端适配
+     ============================================================ */
+  @media (max-width: 768px) {
+    .layout { flex-direction: column; padding: 16px; gap: 16px; }
+    .sidebar { width: 100%; position: static; }
+    .sidebar-title { display: none; }
+    .cat-list {
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 8px;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cat-item { flex-shrink: 0; padding: 8px 14px; font-size: 13px; }
+    .topbar-title { display: none; }
+    .search-box { width: auto; flex: 1; }
+    .topbar-inner { gap: 10px; padding: 12px 16px; }
+    .back-btn { padding: 7px 12px; font-size: 14px; }
+    .site-grid {
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部栏 ===== -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">← 返回</a>
+    <span class="topbar-title">热门网站</span>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索网站名称或描述...">
+    </div>
+  </div>
+</nav>
+
+<!-- ===== 主体 ===== -->
+<div class="layout">
+
+  <!-- 左侧分类栏 -->
+  <aside class="sidebar">
+    <div class="sidebar-title">分类</div>
+    <ul class="cat-list" id="catList"></ul>
+  </aside>
+
+  <!-- 右侧主内容 -->
+  <main class="main">
+    <div class="main-head">
+      <h2 id="currentTitle">全部</h2>
+      <span class="count-text" id="countText"></span>
+    </div>
+    <div class="site-grid" id="siteGrid"></div>
+  </main>
+
+</div>
+
+<!-- ===== 提交/贡献弹窗 ===== -->
+<div class="modal-mask" id="moreModal">
+  <div class="modal">
+
+    <!-- 第一步：填写表单 -->
+    <div id="submitStep">
+      <h3>贡献网站</h3>
+      <div class="form-field">
+        <label for="subName">网站名字：</label>
+        <input type="text" id="subName" placeholder="例如：Bilibili">
+      </div>
+      <div class="form-field">
+        <label for="subUrl">URL：</label>
+        <input type="text" id="subUrl" placeholder="https://...">
+      </div>
+      <p class="form-error" id="formError"></p>
+      <div class="actions">
+        <button class="btn btn-ghost" id="subCancel" type="button">取消</button>
+        <button class="btn btn-primary" id="subOk" type="button">确定</button>
+      </div>
+    </div>
+
+    <!-- 第二步：提交成功提示 -->
+    <div id="successStep" style="display:none">
+      <h3>提交成功</h3>
+      <p>管理员将在 7 个工作日内审核，请耐心等待。</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="successOk" type="button">确定</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 删除确认弹窗（长按审核卡片触发） ===== -->
+<div class="modal-mask" id="deleteModal">
+  <div class="modal">
+    <h3>删除确认</h3>
+    <p id="deleteText">是否删除该网站？</p>
+    <div class="actions">
+      <button class="btn btn-ghost" id="deleteNo" type="button">否</button>
+      <button class="btn btn-danger" id="deleteYes" type="button">是</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   数据区
+   ------------------------------------------------------------
+   新增分类 → 往 CATEGORIES 加一条
+   新增网站 → 往 SITES 加一条
+     - id       唯一标识，收藏与投票都靠它
+     - category 对应 CATEGORIES 里的 id
+     - icon     emoji 兜底（favicon 加载失败或没有 url 时显示）
+     - iconUrl  可选，手动指定图标地址；不写则自动从 url 推导
+     - url      留空表示暂未找到官网，卡片不可跳转
+   ============================================================ */
+
+// 分类列表（含「审核区」）
+const CATEGORIES = [
+  { id: "all",   name: "全部",     icon: "🌐" },
+  { id: "fav",   name: "我的收藏", icon: "⭐" },
+  { id: "games", name: "游戏平台", icon: "🎮" },
+  { id: "tools", name: "工具",     icon: "🛠" },
+  { id: "study", name: "学习",     icon: "📚" },
+  { id: "audit", name: "审核区",   icon: "📋" }
+];
+
+// 网站数据
+const SITES = [
+  {
+    id: "steam",
+    name: "Steam",
+    desc: "全球最大的 PC 游戏平台",
+    url: "https://store.steampowered.com/",
+    category: "games",
+    icon: "🎮"
+  },
+  {
+    id: "epic",
+    name: "Epic Games Store",
+    desc: "Epic 游戏商城，每周免费游戏",
+    url: "https://www.epicgames.com/store/zh-CN/",
+    category: "games",
+    icon: "🎯"
+  },
+  {
+    id: "tbtool",
+    name: "图吧工具箱",
+    desc: "硬件检测与系统工具集合",
+    url: "https://www.tbtool.cn/",   // 图吧工具箱官网
+    category: "tools",
+    icon: "🧰"
+  }
+];
+
+/* ============================================================
+   状态
+   ============================================================ */
+let currentCategory = "all";       // 当前选中的分类 id
+let currentKeyword  = "";          // 当前搜索关键词
+let favorites       = [];          // 已收藏网站 id 列表
+let submissions     = [];          // 审核区提交的网站列表
+let votes           = {};          // 投票状态 { submissionId: "like"|"dislike" }
+let pendingDeleteId = null;        // 待删除的审核区记录 id
+
+const FAV_KEY         = "houdlin_favorites";
+const SUBMISSIONS_KEY = "houdlin_submissions";
+const VOTES_KEY       = "houdlin_votes";
+
+/* ============================================================
+   Favicon 自动推导
+   ------------------------------------------------------------
+   从 url 里取出域名，拼成 favicon.im 地址（国内可访问）。
+   url 为空或非法时返回空串，卡片只显示 emoji。
+   ============================================================ */
+function getFaviconUrl(url) {
+  if (!url) return "";
+  try {
+    const hostname = new URL(url).hostname;
+    return `https://favicon.im/${hostname}?larger=true`;
+  } catch (e) {
+    return "";
+  }
+}
+
+/* HTML 转义：防止用户输入注入 HTML/JS */
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+/* ============================================================
+   收藏读写
+   ============================================================ */
+function loadFavorites() {
+  try {
+    const stored = localStorage.getItem(FAV_KEY);
+    favorites = stored ? JSON.parse(stored) : [];
+    if (!Array.isArray(favorites)) favorites = [];
+  } catch (e) { favorites = []; }
+}
+function saveFavorites() {
+  localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+}
+function toggleFavorite(id) {
+  const idx = favorites.indexOf(id);
+  if (idx > -1) favorites.splice(idx, 1);
+  else favorites.push(id);
+  saveFavorites();
+  // 正在看「我的收藏」时，取消收藏后卡片要立刻消失
+  if (currentCategory === "fav") renderSites();
+}
+
+/* ============================================================
+   审核区数据读写
+   ============================================================ */
+function loadSubmissions() {
+  try {
+    const stored = localStorage.getItem(SUBMISSIONS_KEY);
+    submissions = stored ? JSON.parse(stored) : [];
+    if (!Array.isArray(submissions)) submissions = [];
+  } catch (e) { submissions = []; }
+}
+function saveSubmissions() {
+  localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(submissions));
+}
+
+function loadVotes() {
+  try {
+    const stored = localStorage.getItem(VOTES_KEY);
+    votes = stored ? JSON.parse(stored) : {};
+    if (typeof votes !== "object" || votes === null) votes = {};
+  } catch (e) { votes = {}; }
+}
+function saveVotes() {
+  localStorage.setItem(VOTES_KEY, JSON.stringify(votes));
+}
+
+/* ============================================================
+   长按工具函数
+   ------------------------------------------------------------
+   用法：bindLongPress(元素, 回调, 时长ms)
+   - 在元素上按下并保持指定时长后触发回调
+   - 按住期间移动或松开则取消
+   - 从投票按钮内部按下不触发长按
+   - 长按后紧接的 click 会被拦截
+   ============================================================ */
+function bindLongPress(el, callback, delay = 700) {
+  let timer = null;
+  let longPressed = false;
+
+  const start = (e) => {
+    // 投票按钮内部不触卡片长按
+    if (e.target.closest(".vote-btn")) return;
+    longPressed = false;
+    timer = setTimeout(() => {
+      longPressed = true;
+      callback(e);
+    }, delay);
+  };
+
+  const cancel = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+  };
+
+  el.addEventListener("pointerdown", start);
+  el.addEventListener("pointerup", cancel);
+  el.addEventListener("pointercancel", cancel);
+  el.addEventListener("pointerleave", cancel);
+
+  // 长按结束后阻止 click
+  el.addEventListener("click", (e) => {
+    if (longPressed) {
+      e.preventDefault();
+      e.stopPropagation();
+      longPressed = false;
+    }
+  }, true);
+}
+
+/* ============================================================
+   渲染：左侧分类栏
+   ============================================================ */
+function renderCategories() {
+  const list = document.getElementById("catList");
+  list.innerHTML = "";
+
+  CATEGORIES.forEach(cat => {
+    const li = document.createElement("li");
+    li.className = "cat-item" + (cat.id === currentCategory ? " active" : "");
+    li.innerHTML = `<span class="cat-icon">${cat.icon}</span><span>${cat.name}</span>`;
+    li.addEventListener("click", () => {
+      currentCategory = cat.id;
+      renderCategories();   // 刷新高亮
+      renderSites();        // 刷新内容
+    });
+    list.appendChild(li);
+  });
+}
+
+/* ============================================================
+   渲染：右侧内容
+   ============================================================ */
+function renderSites() {
+  // 审核区走单独渲染逻辑
+  if (currentCategory === "audit") {
+    renderAudit();
+    return;
+  }
+
+  const grid = document.getElementById("siteGrid");
+  grid.innerHTML = "";
+
+  // 按分类 + 搜索条件过滤
+  const filtered = SITES.filter(site => {
+    if (currentCategory === "fav") {
+      if (!favorites.includes(site.id)) return false;
+    } else if (currentCategory !== "all") {
+      if (site.category !== currentCategory) return false;
+    }
+    if (currentKeyword) {
+      const kw = currentKeyword.toLowerCase();
+      const hitName = site.name.toLowerCase().includes(kw);
+      const hitDesc = site.desc.toLowerCase().includes(kw);
+      if (!hitName && !hitDesc) return false;
+    }
+    return true;
+  });
+
+  // 更新标题与计数
+  const cat = CATEGORIES.find(c => c.id === currentCategory);
+  document.getElementById("currentTitle").textContent = cat.name;
+  document.getElementById("countText").textContent = `共 ${filtered.length} 个`;
+
+  // 空状态
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = currentCategory === "fav"
+      ? "还没有收藏任何网站，点击卡片下方 ⭐ 即可收藏"
+      : "没有找到匹配的网站";
+    grid.appendChild(empty);
+    return;
+  }
+
+  // 逐个渲染卡片
+  filtered.forEach(site => grid.appendChild(createSiteCard(site)));
+
+  // 非收藏分类、无搜索关键词时，末尾追加「更多」贡献卡片
+  if (currentCategory !== "fav" && !currentKeyword) {
+    grid.appendChild(createMoreCard());
+  }
+}
+
+/* 创建单个网站卡片
+   - 有 url：上段用 <a> 包裹，点击跳转
+   - 无 url：上段用 <div class="site-link disabled">，不可跳转
+   两种情况收藏栏都常驻底部。 */
+function createSiteCard(site) {
+  const card = document.createElement("div");
+  card.className = "site-card";
+
+  const isFav = favorites.includes(site.id);
+  const faviconUrl = site.iconUrl || getFaviconUrl(site.url);
+  const hasUrl = !!site.url;
+
+  const openTag  = hasUrl
+    ? `<a class="site-link" href="${site.url}" target="_blank" rel="noopener">`
+    : `<div class="site-link disabled">`;
+  const closeTag = hasUrl ? `</a>` : `</div>`;
+
+  card.innerHTML = `
+    ${openTag}
+      <div class="site-icon">
+        <span class="fallback">${site.icon || "🌐"}</span>
+        ${faviconUrl ? `<img class="site-favicon" src="${faviconUrl}" alt="">` : ""}
+      </div>
+      <div class="site-name">${site.name}</div>
+      <div class="site-desc">${site.desc}</div>
+    ${closeTag}
+    <div class="fav-bar">
+      <button class="star-btn ${isFav ? "active" : ""}" type="button" aria-label="收藏">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </button>
+    </div>
+  `;
+
+  // favicon 加载处理
+  const iconEl = card.querySelector(".site-icon");
+  const img = iconEl.querySelector(".site-favicon");
+  if (img) {
+    img.addEventListener("load", () => iconEl.classList.add("loaded"));
+    img.addEventListener("error", () => img.remove());
+  }
+
+  // 星形按钮：切换收藏，阻止冒泡避免触发卡片跳转
+  const starBtn = card.querySelector(".star-btn");
+  starBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavorite(site.id);
+    starBtn.classList.toggle("active");
+  });
+
+  return card;
+}
+
+/* 创建「更多」贡献卡片：点击打开提交弹窗 */
+function createMoreCard() {
+  const card = document.createElement("div");
+  card.className = "site-card more-card";
+  card.innerHTML = `
+    <div class="site-icon">➕</div>
+    <div class="site-name">更多</div>
+    <div class="site-desc">欢迎贡献网站</div>
+  `;
+  card.addEventListener("click", openSubmitModal);
+  return card;
+}
+
+/* ============================================================
+   审核区渲染
+   ============================================================ */
+function renderAudit() {
+  const grid = document.getElementById("siteGrid");
+  grid.innerHTML = "";
+  document.getElementById("currentTitle").textContent = "审核区";
+  document.getElementById("countText").textContent = `共 ${submissions.length} 个`;
+
+  if (submissions.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "还没有提交的网站，点击「更多」贡献一个吧";
+    grid.appendChild(empty);
+    return;
+  }
+
+  submissions.forEach(sub => grid.appendChild(createAuditCard(sub)));
+}
+
+/* 审核区单个卡片：名字 + URL + 😍/😠 投票 + 长按删除 */
+function createAuditCard(sub) {
+  const card = document.createElement("div");
+  card.className = "site-card audit-card";
+
+  const faviconUrl = getFaviconUrl(sub.url);
+  const cur = votes[sub.id];
+
+  card.innerHTML = `
+    <div class="site-link disabled">
+      <div class="site-icon">
+        <span class="fallback">🌐</span>
+        ${faviconUrl ? `<img class="site-favicon" src="${faviconUrl}" alt="">` : ""}
+      </div>
+      <div class="site-name">${escapeHtml(sub.name)}</div>
+      <div class="site-desc">${escapeHtml(sub.url)}</div>
+    </div>
+    <div class="vote-bar">
+      <button class="vote-btn like ${cur === "like" ? "active" : ""}" type="button" data-type="like" aria-label="喜欢">
+        <span class="emoji">😍</span>
+        <span class="count">${sub.likes}</span>
+      </button>
+      <button class="vote-btn dislike ${cur === "dislike" ? "active" : ""}" type="button" data-type="dislike" aria-label="厌恶">
+        <span class="emoji">😠</span>
+        <span class="count">${sub.dislikes}</span>
+      </button>
+    </div>
+  `;
+
+  // favicon 加载处理
+  const iconEl = card.querySelector(".site-icon");
+  const img = iconEl.querySelector(".site-favicon");
+  if (img) {
+    img.addEventListener("load", () => iconEl.classList.add("loaded"));
+    img.addEventListener("error", () => img.remove());
+  }
+
+  // 投票按钮：每次点击播放大动画
+  card.querySelectorAll(".vote-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // 表情放大动画（强制重排以让动画能重播）
+      const emoji = btn.querySelector(".emoji");
+      emoji.classList.remove("pop");
+      void emoji.offsetWidth;
+      emoji.classList.add("pop");
+
+      handleVote(sub.id, btn.dataset.type, card);
+    });
+  });
+
+  // 长按卡片 → 弹出删除确认
+  bindLongPress(card, () => {
+    pendingDeleteId = sub.id;
+    document.getElementById("deleteText").textContent =
+      `是否删除「${sub.name}」？`;
+    document.getElementById("deleteModal").classList.add("show");
+  });
+
+  return card;
+}
+
+/* ============================================================
+   投票逻辑
+   ------------------------------------------------------------
+   同一设备只记一个选择，存在 votes[subId]：
+   - 点击同一选项：数量不变
+   - 首次点击：对应数量 +1
+   - 从另一个选项切换：新选项 +1，旧选项 -1
+   说明：纯前端无法获取真实 IP，用 localStorage 模拟设备级限制。
+   ============================================================ */
+function handleVote(id, type, card) {
+  const sub = submissions.find(s => s.id === id);
+  if (!sub) return;
+
+  const cur = votes[id];
+
+  if (cur === type) {
+    // 同类型重复点击：数量不变
+  } else if (!cur) {
+    // 首次选择
+    if (type === "like") sub.likes += 1;
+    else sub.dislikes += 1;
+    votes[id] = type;
+  } else {
+    // 从另一选项切换
+    if (type === "like") {
+      sub.likes += 1;
+      sub.dislikes = Math.max(0, sub.dislikes - 1);
+    } else {
+      sub.dislikes += 1;
+      sub.likes = Math.max(0, sub.likes - 1);
+    }
+    votes[id] = type;
+  }
+
+  saveSubmissions();
+  saveVotes();
+
+  // 局部刷新此卡片（保留动画连贯性，不整页重渲染）
+  const likeBtn = card.querySelector(".like");
+  const dislikeBtn = card.querySelector(".dislike");
+  likeBtn.classList.toggle("active", votes[id] === "like");
+  dislikeBtn.classList.toggle("active", votes[id] === "dislike");
+  likeBtn.querySelector(".count").textContent = sub.likes;
+  dislikeBtn.querySelector(".count").textContent = sub.dislikes;
+}
+
+/* ============================================================
+   提交表单弹窗逻辑
+   ============================================================ */
+
+/** 打开弹窗：重置到第一步 */
+function openSubmitModal() {
+  document.getElementById("submitStep").style.display = "block";
+  document.getElementById("successStep").style.display = "none";
+  document.getElementById("subName").value = "";
+  document.getElementById("subUrl").value = "";
+  document.getElementById("formError").textContent = "";
+  document.getElementById("moreModal").classList.add("show");
+}
+
+/** 关闭弹窗 */
+function closeSubmitModal() {
+  document.getElementById("moreModal").classList.remove("show");
+}
+
+/** 第一步「确定」：校验并写入数据，切到成功提示 */
+document.getElementById("subOk").addEventListener("click", () => {
+  const nameEl = document.getElementById("subName");
+  const urlEl  = document.getElementById("subUrl");
+  const errEl  = document.getElementById("formError");
+
+  const name = nameEl.value.trim();
+  let url    = urlEl.value.trim();
+
+  if (!name) { errEl.textContent = "请填写网站名字"; return; }
+  if (!url)  { errEl.textContent = "请填写 URL"; return; }
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+  try { new URL(url); }
+  catch (e) { errEl.textContent = "URL 格式不正确"; return; }
+
+  const sub = {
+    id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    name: name,
+    url: url,
+    likes: 0,
+    dislikes: 0
+  };
+  submissions.push(sub);
+  saveSubmissions();
+
+  // 切到成功提示
+  document.getElementById("submitStep").style.display = "none";
+  document.getElementById("successStep").style.display = "block";
+});
+
+// 第二步「确定」：关闭弹窗
+document.getElementById("successOk").addEventListener("click", closeSubmitModal);
+
+// 取消按钮
+document.getElementById("subCancel").addEventListener("click", closeSubmitModal);
+
+// 点遮罩空白处关闭提交弹窗
+document.getElementById("moreModal").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) closeSubmitModal();
+});
+
+/* ============================================================
+   删除确认弹窗逻辑
+   ============================================================ */
+
+// 「是」：从 submissions 移除该条，清掉其投票记录，刷新审核区
+document.getElementById("deleteYes").addEventListener("click", () => {
+  if (pendingDeleteId) {
+    submissions = submissions.filter(s => s.id !== pendingDeleteId);
+    saveSubmissions();
+
+    if (votes[pendingDeleteId]) {
+      delete votes[pendingDeleteId];
+      saveVotes();
+    }
+
+    pendingDeleteId = null;
+    document.getElementById("deleteModal").classList.remove("show");
+
+    if (currentCategory === "audit") renderAudit();
+  }
+});
+
+// 「否」：仅关闭弹窗
+document.getElementById("deleteNo").addEventListener("click", () => {
+  pendingDeleteId = null;
+  document.getElementById("deleteModal").classList.remove("show");
+});
+
+// 点遮罩空白处关闭删除弹窗
+document.getElementById("deleteModal").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) {
+    pendingDeleteId = null;
+    e.currentTarget.classList.remove("show");
+  }
+});
+
+/* ============================================================
+   全局事件
+   ============================================================ */
+
+// 搜索框实时过滤
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  currentKeyword = e.target.value.trim();
+  renderSites();
+});
+
+/* ============================================================
+   初始化
+   ============================================================ */
+loadFavorites();
+loadSubmissions();
+loadVotes();
+renderCategories();
+renderSites();
+</script>
+
+</body>
+</html>
