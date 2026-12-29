@@ -6,7 +6,7 @@
 <title>热门网站 · houdlin</title>
 <style>
   /* ============================================================
-     全局 CSS 变量（与首页一致）
+     全局 CSS 变量
      ============================================================ */
   :root {
     --bg: #0b0d12;
@@ -17,6 +17,8 @@
     --muted: #8b94a7;
     --accent: #5b8cff;
     --accent-soft: rgba(91,140,255,.12);
+    --danger: #ff6b6b;
+    --danger-soft: rgba(255,107,107,.12);
     --radius: 16px;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -30,11 +32,11 @@
   }
 
   /* ============================================================
-     顶部栏：返回 + 标题 + 搜索框
+     顶部栏
      ============================================================ */
   .topbar {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(11,13,18,.8);
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11,13,18,.85);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
@@ -59,10 +61,7 @@
     color: var(--accent);
     transform: translateX(-2px);
   }
-  .topbar-title {
-    font-size: 15px; font-weight: 600;
-    white-space: nowrap;
-  }
+  .topbar-title { font-size: 15px; font-weight: 600; white-space: nowrap; }
   .search-box {
     margin-left: auto;
     width: 260px;
@@ -83,7 +82,7 @@
   .search-box input::placeholder { color: var(--muted); }
 
   /* ============================================================
-     主体布局：左侧分类栏 + 右侧内容
+     主体布局
      ============================================================ */
   .layout {
     max-width: 1200px;
@@ -93,12 +92,10 @@
     gap: 24px;
     align-items: flex-start;
   }
-
-  /* 左侧分类栏 */
   .sidebar {
     width: 200px;
     flex-shrink: 0;
-    position: sticky;   /* 滚动时吸顶跟随 */
+    position: sticky;
     top: 90px;
   }
   .sidebar-title {
@@ -130,14 +127,17 @@
   }
   .cat-icon { font-size: 15px; }
 
-  /* 右侧主内容区 */
   .main { flex: 1; min-width: 0; }
   .main-head {
-    display: flex; align-items: baseline; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
     margin-bottom: 20px;
+    min-height: 40px;
   }
+  .head-left { display: flex; align-items: baseline; gap: 10px; }
   .main-head h2 { font-size: 20px; letter-spacing: -.01em; }
   .count-text { font-size: 13px; color: var(--muted); }
+  .head-tools { display: flex; align-items: center; gap: 10px; }
 
   .site-grid {
     display: grid;
@@ -147,11 +147,6 @@
 
   /* ============================================================
      网站卡片
-     ------------------------------------------------------------
-     上下两段：
-       上段 .site-link  —— 整块可点击，点击跳转到目标网站
-       下段 .fav-bar    —— 常驻卡片底部，放收藏星形按钮
-     url 为空的卡片上段用 <div class="site-link disabled">，不可跳转。
      ============================================================ */
   .site-card {
     position: relative;
@@ -177,20 +172,39 @@
   }
   .site-link.disabled { cursor: default; }
 
-  /* 审核卡片：禁止文本选中、禁用系统长按菜单，避免干扰长按删除 */
+  /* 审核卡片：禁选中 + 长按菜单 */
   .audit-card {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
+  .audit-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(91,140,255,.25);
+  }
+
+  /* 批量选择框：只在批量模式出现 */
+  .select-box {
+    position: absolute;
+    top: 10px; left: 10px;
+    z-index: 5;
+    width: 24px; height: 24px;
+    display: none;
+    align-items: center; justify-content: center;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .audit-card.batch-mode .select-box { display: flex; }
+  .select-box input {
+    width: 16px; height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
 
   /* ============================================================
-     网站图标：真实 favicon + emoji 兜底
-     ------------------------------------------------------------
-     .site-icon 是 52x52 圆角容器，默认显示 emoji（.fallback）；
-     真实 favicon（.site-favicon）叠在上面、初始透明；
-     加载成功后给容器加 .loaded，隐藏 emoji 并淡入图片；
-     加载失败则移除图片，emoji 保持显示。
+     图标
      ============================================================ */
   .site-icon {
     position: relative;
@@ -202,10 +216,7 @@
     margin-bottom: 12px;
     overflow: hidden;
   }
-  .site-icon .fallback {
-    line-height: 1;
-    user-select: none;
-  }
+  .site-icon .fallback { line-height: 1; user-select: none; }
   .site-icon.loaded .fallback { display: none; }
   .site-icon .site-favicon {
     position: absolute;
@@ -218,11 +229,7 @@
   }
   .site-icon.loaded .site-favicon { opacity: 1; }
 
-  .site-name {
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 4px;
-  }
+  .site-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
   .site-desc {
     font-size: 13px;
     color: var(--muted);
@@ -231,7 +238,7 @@
   }
 
   /* ============================================================
-     收藏栏：常驻卡片底部
+     收藏栏
      ============================================================ */
   .fav-bar {
     height: 44px;
@@ -255,13 +262,10 @@
     stroke-linejoin: round;
     transition: fill .2s, stroke .2s;
   }
-  .star-btn.active svg {
-    fill: #ffd54f;
-    stroke: #ffd54f;
-  }
+  .star-btn.active svg { fill: #ffd54f; stroke: #ffd54f; }
 
   /* ============================================================
-     审核区投票栏：😍 / 😠 + 计数
+     审核区投票栏
      ============================================================ */
   .vote-bar {
     height: 48px;
@@ -283,16 +287,8 @@
     transition: background .2s, border-color .2s, color .2s;
   }
   .vote-btn:hover { background: rgba(255,255,255,.04); }
-  .vote-btn .count {
-    font-variant-numeric: tabular-nums;
-    font-size: 13px;
-  }
-  .vote-btn .emoji {
-    display: inline-block;
-    font-size: 19px;
-    line-height: 1;
-  }
-  /* 每次点击给 emoji 播一次放大动画 */
+  .vote-btn .count { font-variant-numeric: tabular-nums; font-size: 13px; }
+  .vote-btn .emoji { display: inline-block; font-size: 19px; line-height: 1; }
   .vote-btn .emoji.pop { animation: popEmoji .35s ease; }
   @keyframes popEmoji {
     0%   { transform: scale(1); }
@@ -300,7 +296,7 @@
     100% { transform: scale(1); }
   }
   .vote-btn.active.like {
-    color: #ff6b6b;
+    color: var(--danger);
     border-color: rgba(255,107,107,.4);
     background: rgba(255,107,107,.12);
   }
@@ -311,7 +307,7 @@
   }
 
   /* ============================================================
-     “更多”贡献卡片 / 空状态
+     更多卡片 / 空状态
      ============================================================ */
   .more-card {
     border-style: dashed;
@@ -342,7 +338,7 @@
   }
 
   /* ============================================================
-     弹窗（通用）
+     弹窗
      ============================================================ */
   .modal-mask {
     position: fixed; inset: 0; z-index: 50;
@@ -373,7 +369,6 @@
     margin-top: 20px;
   }
 
-  /* 表单字段 */
   .form-field { margin-bottom: 16px; }
   .form-field label {
     display: block;
@@ -394,13 +389,12 @@
   }
   .form-field input:focus { border-color: var(--accent); }
   .form-error {
-    color: #ff6b6b;
+    color: var(--danger);
     font-size: 13px;
     min-height: 20px;
     margin-bottom: 8px;
   }
 
-  /* 通用按钮 */
   .btn {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 10px 22px; border-radius: 10px;
@@ -416,10 +410,45 @@
     color: var(--text);
     border: 1px solid var(--border);
   }
-  .btn-danger { background: #ff6b6b; color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 7px 14px; font-size: 13px; border-radius: 8px; }
+
+  .icon-btn {
+    width: 38px; height: 38px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 17px;
+    transition: border-color .2s, transform .15s, background .2s;
+  }
+  .icon-btn:hover {
+    border-color: rgba(255,107,107,.5);
+    background: var(--danger-soft);
+    transform: translateY(-1px);
+  }
+
+  /* 轻提示 */
+  .toast {
+    position: fixed;
+    left: 50%; bottom: 32px;
+    transform: translateX(-50%) translateY(20px);
+    background: #1f2430;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 80;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* ============================================================
-     移动端适配
+     移动端
      ============================================================ */
   @media (max-width: 768px) {
     .layout { flex-direction: column; padding: 16px; gap: 16px; }
@@ -460,28 +489,27 @@
 <!-- ===== 主体 ===== -->
 <div class="layout">
 
-  <!-- 左侧分类栏 -->
   <aside class="sidebar">
     <div class="sidebar-title">分类</div>
     <ul class="cat-list" id="catList"></ul>
   </aside>
 
-  <!-- 右侧主内容 -->
   <main class="main">
     <div class="main-head">
-      <h2 id="currentTitle">全部</h2>
-      <span class="count-text" id="countText"></span>
+      <div class="head-left">
+        <h2 id="currentTitle">全部</h2>
+        <span class="count-text" id="countText"></span>
+      </div>
+      <div class="head-tools" id="headTools"></div>
     </div>
     <div class="site-grid" id="siteGrid"></div>
   </main>
 
 </div>
 
-<!-- ===== 提交/贡献弹窗 ===== -->
+<!-- ===== 提交弹窗 ===== -->
 <div class="modal-mask" id="moreModal">
   <div class="modal">
-
-    <!-- 第一步：填写表单 -->
     <div id="submitStep">
       <h3>贡献网站</h3>
       <div class="form-field">
@@ -498,8 +526,6 @@
         <button class="btn btn-primary" id="subOk" type="button">确定</button>
       </div>
     </div>
-
-    <!-- 第二步：提交成功提示 -->
     <div id="successStep" style="display:none">
       <h3>提交成功</h3>
       <p>管理员将在 7 个工作日内审核，请耐心等待。</p>
@@ -507,11 +533,10 @@
         <button class="btn btn-primary" id="successOk" type="button">确定</button>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- ===== 删除确认弹窗（长按审核卡片触发） ===== -->
+<!-- ===== 长按删除确认 ===== -->
 <div class="modal-mask" id="deleteModal">
   <div class="modal">
     <h3>删除确认</h3>
@@ -523,20 +548,18 @@
   </div>
 </div>
 
+<!-- ===== 轻提示 ===== -->
+<div class="toast" id="toast"></div>
+
 <script>
 /* ============================================================
    数据区
    ------------------------------------------------------------
    新增分类 → 往 CATEGORIES 加一条
-   新增网站 → 往 SITES 加一条
-     - id       唯一标识，收藏与投票都靠它
-     - category 对应 CATEGORIES 里的 id
-     - icon     emoji 兜底（favicon 加载失败或没有 url 时显示）
-     - iconUrl  可选，手动指定图标地址；不写则自动从 url 推导
-     - url      留空表示暂未找到官网，卡片不可跳转
+   新增内置网站 → 往 SITES 加一条
+   用户通过“更多”提交的网站保存在 localStorage 的
+   houdlin_submissions 里，显示在审核区。
    ============================================================ */
-
-// 分类列表（含「审核区」）
 const CATEGORIES = [
   { id: "all",   name: "全部",     icon: "🌐" },
   { id: "fav",   name: "我的收藏", icon: "⭐" },
@@ -546,7 +569,6 @@ const CATEGORIES = [
   { id: "audit", name: "审核区",   icon: "📋" }
 ];
 
-// 网站数据
 const SITES = [
   {
     id: "steam",
@@ -568,7 +590,7 @@ const SITES = [
     id: "tbtool",
     name: "图吧工具箱",
     desc: "硬件检测与系统工具集合",
-    url: "https://www.tbtool.cn/",   // 图吧工具箱官网
+    url: "https://www.tbtool.cn/",
     category: "tools",
     icon: "🧰"
   }
@@ -577,23 +599,29 @@ const SITES = [
 /* ============================================================
    状态
    ============================================================ */
-let currentCategory = "all";       // 当前选中的分类 id
-let currentKeyword  = "";          // 当前搜索关键词
-let favorites       = [];          // 已收藏网站 id 列表
-let submissions     = [];          // 审核区提交的网站列表
-let votes           = {};          // 投票状态 { submissionId: "like"|"dislike" }
-let pendingDeleteId = null;        // 待删除的审核区记录 id
+let currentCategory = "all";
+let currentKeyword  = "";
+let favorites       = [];
+let submissions     = [];
+let votes           = {};
 
-const FAV_KEY         = "houdlin_favorites";
+let batchMode       = false;
+let selectedIds     = new Set();
+let pendingDeleteId = null;
+
+const FAV_KEY        = "houdlin_favorites";
 const SUBMISSIONS_KEY = "houdlin_submissions";
-const VOTES_KEY       = "houdlin_votes";
+const VOTES_KEY      = "houdlin_votes";
 
 /* ============================================================
-   Favicon 自动推导
-   ------------------------------------------------------------
-   从 url 里取出域名，拼成 favicon.im 地址（国内可访问）。
-   url 为空或非法时返回空串，卡片只显示 emoji。
+   工具
    ============================================================ */
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
 function getFaviconUrl(url) {
   if (!url) return "";
   try {
@@ -604,20 +632,22 @@ function getFaviconUrl(url) {
   }
 }
 
-/* HTML 转义：防止用户输入注入 HTML/JS */
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[m]));
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
 /* ============================================================
-   收藏读写
+   本地存储读写
    ============================================================ */
 function loadFavorites() {
   try {
-    const stored = localStorage.getItem(FAV_KEY);
-    favorites = stored ? JSON.parse(stored) : [];
+    const raw = localStorage.getItem(FAV_KEY);
+    favorites = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(favorites)) favorites = [];
   } catch (e) { favorites = []; }
 }
@@ -629,17 +659,13 @@ function toggleFavorite(id) {
   if (idx > -1) favorites.splice(idx, 1);
   else favorites.push(id);
   saveFavorites();
-  // 正在看「我的收藏」时，取消收藏后卡片要立刻消失
   if (currentCategory === "fav") renderSites();
 }
 
-/* ============================================================
-   审核区数据读写
-   ============================================================ */
 function loadSubmissions() {
   try {
-    const stored = localStorage.getItem(SUBMISSIONS_KEY);
-    submissions = stored ? JSON.parse(stored) : [];
+    const raw = localStorage.getItem(SUBMISSIONS_KEY);
+    submissions = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(submissions)) submissions = [];
   } catch (e) { submissions = []; }
 }
@@ -649,8 +675,8 @@ function saveSubmissions() {
 
 function loadVotes() {
   try {
-    const stored = localStorage.getItem(VOTES_KEY);
-    votes = stored ? JSON.parse(stored) : {};
+    const raw = localStorage.getItem(VOTES_KEY);
+    votes = raw ? JSON.parse(raw) : {};
     if (typeof votes !== "object" || votes === null) votes = {};
   } catch (e) { votes = {}; }
 }
@@ -659,28 +685,22 @@ function saveVotes() {
 }
 
 /* ============================================================
-   长按工具函数
-   ------------------------------------------------------------
-   用法：bindLongPress(元素, 回调, 时长ms)
-   - 在元素上按下并保持指定时长后触发回调
-   - 按住期间移动或松开则取消
-   - 从投票按钮内部按下不触发长按
-   - 长按后紧接的 click 会被拦截
+   长按工具
    ============================================================ */
 function bindLongPress(el, callback, delay = 700) {
   let timer = null;
   let longPressed = false;
 
   const start = (e) => {
-    // 投票按钮内部不触卡片长按
+    if (batchMode) return;
     if (e.target.closest(".vote-btn")) return;
+    if (e.target.closest(".select-box")) return;
     longPressed = false;
     timer = setTimeout(() => {
       longPressed = true;
       callback(e);
     }, delay);
   };
-
   const cancel = () => {
     if (timer) { clearTimeout(timer); timer = null; }
   };
@@ -689,8 +709,6 @@ function bindLongPress(el, callback, delay = 700) {
   el.addEventListener("pointerup", cancel);
   el.addEventListener("pointercancel", cancel);
   el.addEventListener("pointerleave", cancel);
-
-  // 长按结束后阻止 click
   el.addEventListener("click", (e) => {
     if (longPressed) {
       e.preventDefault();
@@ -701,7 +719,7 @@ function bindLongPress(el, callback, delay = 700) {
 }
 
 /* ============================================================
-   渲染：左侧分类栏
+   渲染左侧分类
    ============================================================ */
 function renderCategories() {
   const list = document.getElementById("catList");
@@ -713,27 +731,29 @@ function renderCategories() {
     li.innerHTML = `<span class="cat-icon">${cat.icon}</span><span>${cat.name}</span>`;
     li.addEventListener("click", () => {
       currentCategory = cat.id;
-      renderCategories();   // 刷新高亮
-      renderSites();        // 刷新内容
+      batchMode = false;
+      selectedIds.clear();
+      renderCategories();
+      renderSites();
     });
     list.appendChild(li);
   });
 }
 
 /* ============================================================
-   渲染：右侧内容
+   渲染主区域
    ============================================================ */
 function renderSites() {
-  // 审核区走单独渲染逻辑
   if (currentCategory === "audit") {
     renderAudit();
     return;
   }
 
+  document.getElementById("headTools").innerHTML = "";
+
   const grid = document.getElementById("siteGrid");
   grid.innerHTML = "";
 
-  // 按分类 + 搜索条件过滤
   const filtered = SITES.filter(site => {
     if (currentCategory === "fav") {
       if (!favorites.includes(site.id)) return false;
@@ -749,12 +769,10 @@ function renderSites() {
     return true;
   });
 
-  // 更新标题与计数
   const cat = CATEGORIES.find(c => c.id === currentCategory);
   document.getElementById("currentTitle").textContent = cat.name;
   document.getElementById("countText").textContent = `共 ${filtered.length} 个`;
 
-  // 空状态
   if (filtered.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
@@ -765,19 +783,14 @@ function renderSites() {
     return;
   }
 
-  // 逐个渲染卡片
   filtered.forEach(site => grid.appendChild(createSiteCard(site)));
 
-  // 非收藏分类、无搜索关键词时，末尾追加「更多」贡献卡片
   if (currentCategory !== "fav" && !currentKeyword) {
     grid.appendChild(createMoreCard());
   }
 }
 
-/* 创建单个网站卡片
-   - 有 url：上段用 <a> 包裹，点击跳转
-   - 无 url：上段用 <div class="site-link disabled">，不可跳转
-   两种情况收藏栏都常驻底部。 */
+/* 网站卡片 */
 function createSiteCard(site) {
   const card = document.createElement("div");
   card.className = "site-card";
@@ -797,8 +810,8 @@ function createSiteCard(site) {
         <span class="fallback">${site.icon || "🌐"}</span>
         ${faviconUrl ? `<img class="site-favicon" src="${faviconUrl}" alt="">` : ""}
       </div>
-      <div class="site-name">${site.name}</div>
-      <div class="site-desc">${site.desc}</div>
+      <div class="site-name">${escapeHtml(site.name)}</div>
+      <div class="site-desc">${escapeHtml(site.desc || "")}</div>
     ${closeTag}
     <div class="fav-bar">
       <button class="star-btn ${isFav ? "active" : ""}" type="button" aria-label="收藏">
@@ -809,7 +822,6 @@ function createSiteCard(site) {
     </div>
   `;
 
-  // favicon 加载处理
   const iconEl = card.querySelector(".site-icon");
   const img = iconEl.querySelector(".site-favicon");
   if (img) {
@@ -817,7 +829,6 @@ function createSiteCard(site) {
     img.addEventListener("error", () => img.remove());
   }
 
-  // 星形按钮：切换收藏，阻止冒泡避免触发卡片跳转
   const starBtn = card.querySelector(".star-btn");
   starBtn.addEventListener("click", (e) => {
     e.preventDefault();
@@ -829,7 +840,7 @@ function createSiteCard(site) {
   return card;
 }
 
-/* 创建「更多」贡献卡片：点击打开提交弹窗 */
+/* 更多卡片 */
 function createMoreCard() {
   const card = document.createElement("div");
   card.className = "site-card more-card";
@@ -843,13 +854,53 @@ function createMoreCard() {
 }
 
 /* ============================================================
-   审核区渲染
+   审核区（含批量删除）
    ============================================================ */
 function renderAudit() {
   const grid = document.getElementById("siteGrid");
+  const tools = document.getElementById("headTools");
   grid.innerHTML = "";
+
   document.getElementById("currentTitle").textContent = "审核区";
   document.getElementById("countText").textContent = `共 ${submissions.length} 个`;
+
+  // 右上角工具
+  tools.innerHTML = "";
+  if (batchMode) {
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn btn-danger btn-sm";
+    delBtn.textContent = `删除 (${selectedIds.size})`;
+    delBtn.addEventListener("click", () => {
+      if (selectedIds.size === 0) {
+        showToast("请先勾选要删除的卡片");
+        return;
+      }
+      deleteSubmissions([...selectedIds]);
+    });
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "btn btn-ghost btn-sm";
+    cancelBtn.textContent = "取消";
+    cancelBtn.addEventListener("click", () => {
+      batchMode = false;
+      selectedIds.clear();
+      renderAudit();
+    });
+
+    tools.appendChild(delBtn);
+    tools.appendChild(cancelBtn);
+  } else {
+    const trashBtn = document.createElement("button");
+    trashBtn.className = "icon-btn";
+    trashBtn.title = "批量删除";
+    trashBtn.textContent = "🗑️";
+    trashBtn.addEventListener("click", () => {
+      batchMode = true;
+      selectedIds.clear();
+      renderAudit();
+    });
+    tools.appendChild(trashBtn);
+  }
 
   if (submissions.length === 0) {
     const empty = document.createElement("div");
@@ -862,15 +913,21 @@ function renderAudit() {
   submissions.forEach(sub => grid.appendChild(createAuditCard(sub)));
 }
 
-/* 审核区单个卡片：名字 + URL + 😍/😠 投票 + 长按删除 */
+/* 审核区卡片 */
 function createAuditCard(sub) {
   const card = document.createElement("div");
-  card.className = "site-card audit-card";
+  card.className = "site-card audit-card" +
+    (batchMode ? " batch-mode" : "") +
+    (selectedIds.has(sub.id) ? " selected" : "");
 
   const faviconUrl = getFaviconUrl(sub.url);
   const cur = votes[sub.id];
+  const checked = selectedIds.has(sub.id) ? "checked" : "";
 
   card.innerHTML = `
+    <label class="select-box" title="选择">
+      <input type="checkbox" ${checked}>
+    </label>
     <div class="site-link disabled">
       <div class="site-icon">
         <span class="fallback">🌐</span>
@@ -891,7 +948,6 @@ function createAuditCard(sub) {
     </div>
   `;
 
-  // favicon 加载处理
   const iconEl = card.querySelector(".site-icon");
   const img = iconEl.querySelector(".site-favicon");
   if (img) {
@@ -899,13 +955,24 @@ function createAuditCard(sub) {
     img.addEventListener("error", () => img.remove());
   }
 
-  // 投票按钮：每次点击播放大动画
+  // 批量选择
+  const checkbox = card.querySelector(".select-box input");
+  checkbox.addEventListener("change", (e) => {
+    e.stopPropagation();
+    if (checkbox.checked) selectedIds.add(sub.id);
+    else selectedIds.delete(sub.id);
+    card.classList.toggle("selected", checkbox.checked);
+
+    const delBtn = document.querySelector("#headTools .btn-danger");
+    if (delBtn) delBtn.textContent = `删除 (${selectedIds.size})`;
+  });
+
+  // 投票
   card.querySelectorAll(".vote-btn").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
 
-      // 表情放大动画（强制重排以让动画能重播）
       const emoji = btn.querySelector(".emoji");
       emoji.classList.remove("pop");
       void emoji.offsetWidth;
@@ -915,7 +982,7 @@ function createAuditCard(sub) {
     });
   });
 
-  // 长按卡片 → 弹出删除确认
+  // 长按删除
   bindLongPress(card, () => {
     pendingDeleteId = sub.id;
     document.getElementById("deleteText").textContent =
@@ -927,13 +994,7 @@ function createAuditCard(sub) {
 }
 
 /* ============================================================
-   投票逻辑
-   ------------------------------------------------------------
-   同一设备只记一个选择，存在 votes[subId]：
-   - 点击同一选项：数量不变
-   - 首次点击：对应数量 +1
-   - 从另一个选项切换：新选项 +1，旧选项 -1
-   说明：纯前端无法获取真实 IP，用 localStorage 模拟设备级限制。
+   投票（本地记录，同一设备只记一个选择）
    ============================================================ */
 function handleVote(id, type, card) {
   const sub = submissions.find(s => s.id === id);
@@ -942,14 +1003,12 @@ function handleVote(id, type, card) {
   const cur = votes[id];
 
   if (cur === type) {
-    // 同类型重复点击：数量不变
+    // 同选项重复点：数量不变
   } else if (!cur) {
-    // 首次选择
     if (type === "like") sub.likes += 1;
     else sub.dislikes += 1;
     votes[id] = type;
   } else {
-    // 从另一选项切换
     if (type === "like") {
       sub.likes += 1;
       sub.dislikes = Math.max(0, sub.dislikes - 1);
@@ -963,7 +1022,6 @@ function handleVote(id, type, card) {
   saveSubmissions();
   saveVotes();
 
-  // 局部刷新此卡片（保留动画连贯性，不整页重渲染）
   const likeBtn = card.querySelector(".like");
   const dislikeBtn = card.querySelector(".dislike");
   likeBtn.classList.toggle("active", votes[id] === "like");
@@ -973,10 +1031,25 @@ function handleVote(id, type, card) {
 }
 
 /* ============================================================
-   提交表单弹窗逻辑
+   删除
    ============================================================ */
+function deleteSubmissions(ids) {
+  if (!ids.length) return;
+  const idSet = new Set(ids);
+  submissions = submissions.filter(s => !idSet.has(s.id));
+  ids.forEach(id => { delete votes[id]; });
+  saveSubmissions();
+  saveVotes();
 
-/** 打开弹窗：重置到第一步 */
+  batchMode = false;
+  selectedIds.clear();
+  renderAudit();
+  showToast("已删除所选网站");
+}
+
+/* ============================================================
+   提交弹窗
+   ============================================================ */
 function openSubmitModal() {
   document.getElementById("submitStep").style.display = "block";
   document.getElementById("successStep").style.display = "none";
@@ -985,13 +1058,10 @@ function openSubmitModal() {
   document.getElementById("formError").textContent = "";
   document.getElementById("moreModal").classList.add("show");
 }
-
-/** 关闭弹窗 */
 function closeSubmitModal() {
   document.getElementById("moreModal").classList.remove("show");
 }
 
-/** 第一步「确定」：校验并写入数据，切到成功提示 */
 document.getElementById("subOk").addEventListener("click", () => {
   const nameEl = document.getElementById("subName");
   const urlEl  = document.getElementById("subUrl");
@@ -1007,61 +1077,40 @@ document.getElementById("subOk").addEventListener("click", () => {
   try { new URL(url); }
   catch (e) { errEl.textContent = "URL 格式不正确"; return; }
 
-  const sub = {
+  submissions.push({
     id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     name: name,
     url: url,
     likes: 0,
     dislikes: 0
-  };
-  submissions.push(sub);
+  });
   saveSubmissions();
 
-  // 切到成功提示
   document.getElementById("submitStep").style.display = "none";
   document.getElementById("successStep").style.display = "block";
 });
 
-// 第二步「确定」：关闭弹窗
 document.getElementById("successOk").addEventListener("click", closeSubmitModal);
-
-// 取消按钮
 document.getElementById("subCancel").addEventListener("click", closeSubmitModal);
-
-// 点遮罩空白处关闭提交弹窗
 document.getElementById("moreModal").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) closeSubmitModal();
 });
 
 /* ============================================================
-   删除确认弹窗逻辑
+   长按删除确认
    ============================================================ */
-
-// 「是」：从 submissions 移除该条，清掉其投票记录，刷新审核区
 document.getElementById("deleteYes").addEventListener("click", () => {
   if (pendingDeleteId) {
-    submissions = submissions.filter(s => s.id !== pendingDeleteId);
-    saveSubmissions();
-
-    if (votes[pendingDeleteId]) {
-      delete votes[pendingDeleteId];
-      saveVotes();
-    }
-
+    const id = pendingDeleteId;
     pendingDeleteId = null;
     document.getElementById("deleteModal").classList.remove("show");
-
-    if (currentCategory === "audit") renderAudit();
+    deleteSubmissions([id]);
   }
 });
-
-// 「否」：仅关闭弹窗
 document.getElementById("deleteNo").addEventListener("click", () => {
   pendingDeleteId = null;
   document.getElementById("deleteModal").classList.remove("show");
 });
-
-// 点遮罩空白处关闭删除弹窗
 document.getElementById("deleteModal").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) {
     pendingDeleteId = null;
@@ -1070,18 +1119,13 @@ document.getElementById("deleteModal").addEventListener("click", (e) => {
 });
 
 /* ============================================================
-   全局事件
+   搜索与初始化
    ============================================================ */
-
-// 搜索框实时过滤
 document.getElementById("searchInput").addEventListener("input", (e) => {
   currentKeyword = e.target.value.trim();
   renderSites();
 });
 
-/* ============================================================
-   初始化
-   ============================================================ */
 loadFavorites();
 loadSubmissions();
 loadVotes();

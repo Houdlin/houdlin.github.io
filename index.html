@@ -6,21 +6,21 @@
 <title>首页 · houdlin</title>
 <style>
   /* ============================================================
-     全局 CSS 变量：统一管理颜色与圆角
+     全局 CSS 变量
      ============================================================ */
   :root {
-    --bg: #0b0d12;              /* 页面主背景 */
-    --bg-soft: #12151d;         /* 次级背景（页脚、按钮底色） */
-    --card: #161a24;            /* 卡片背景 */
-    --border: #232838;          /* 边框/分割线 */
-    --text: #e8eaf0;            /* 主文字 */
-    --muted: #8b94a7;           /* 次要文字 */
-    --accent: #5b8cff;          /* 强调色 */
+    --bg: #0b0d12;
+    --bg-soft: #12151d;
+    --card: #161a24;
+    --border: #232838;
+    --text: #e8eaf0;
+    --muted: #8b94a7;
+    --accent: #5b8cff;
     --accent-soft: rgba(91,140,255,.12);
-    --radius: 16px;             /* 统一圆角 */
+    --radius: 16px;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }         /* 锚点跳转平滑滚动 */
+  html { scroll-behavior: smooth; }
   body {
     background: var(--bg);
     color: var(--text);
@@ -31,10 +31,10 @@
   }
   .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
 
-  /* ===== 顶部古诗栏 ===== */
+  /* ===== 顶部古诗 ===== */
   .poem-bar {
     text-align: center;
-    padding: 22px 24px 10px;      /* 底部收紧，贴近分割线 */
+    padding: 22px 24px 10px;
     border-bottom: 1px solid var(--border);
     background: linear-gradient(180deg, rgba(91,140,255,.06), transparent);
   }
@@ -46,13 +46,12 @@
   }
   .poem-bar .poem span { color: var(--accent); }
 
-  /* ===== Hero 问候区 ===== */
+  /* ===== Hero ===== */
   .hero {
     padding: 90px 0 70px;
     position: relative;
     text-align: center;
   }
-  /* 顶部径向光晕装饰 */
   .hero::before {
     content: "";
     position: absolute; top: -60px; left: 50%;
@@ -104,7 +103,7 @@
   }
   .btn-ghost:hover { border-color: rgba(91,140,255,.5); color: var(--accent); }
 
-  /* ===== 通用内容区 ===== */
+  /* ===== 内容区 ===== */
   .section { padding: 30px 0; }
   .section-head { margin: 50px 0 24px; text-align: center; }
   .section-head h2 { font-size: 22px; letter-spacing: -.01em; }
@@ -120,7 +119,7 @@
   }
   .placeholder-card strong { color: var(--text); display: block; margin-bottom: 6px; }
 
-  /* ===== 可点击的功能卡片 ===== */
+  /* ===== 可点击功能卡片 ===== */
   .feature-link {
     display: block;
     text-decoration: none;
@@ -134,7 +133,7 @@
   }
   .feature-link:hover strong { color: var(--accent); }
 
-  /* ===== 底部页脚 ===== */
+  /* ===== 页脚 ===== */
   footer {
     margin-top: 70px;
     border-top: 1px solid var(--border);
@@ -208,7 +207,6 @@
   .modal .actions { display: flex; justify-content: flex-end; gap: 10px; }
   .modal .btn { padding: 9px 20px; font-size: 14px; }
 
-  /* ===== 移动端适配 ===== */
   @media (max-width: 640px) {
     .hero { padding: 64px 0 50px; }
     .btn-group { flex-direction: column; align-items: center; }
@@ -224,7 +222,7 @@
   <div class="poem">忽如一夜<span>春风</span>来，千树万树<span>梨花</span>开</div>
 </div>
 
-<!-- ===== Hero 问候区 ===== -->
+<!-- ===== Hero ===== -->
 <header class="hero">
   <div class="container">
     <div class="hero-badge">
@@ -246,15 +244,22 @@
   <div class="container">
     <div class="section-head">
       <h2>功能区</h2>
-      <p>预留区域，后续放置具体功能入口</p>
+      <p>已上线两个功能，后续继续补充</p>
     </div>
     <div class="placeholder-grid">
-      <!-- 功能一：热门网站，点击跳转到 hot-sites.html -->
+
+      <!-- 功能一：热门网站 -->
       <a class="placeholder-card feature-link" href="hot-sites.html">
         <strong>热门网站</strong>
-        常用网站导航，支持分类与收藏
+        常用网站导航，支持分类、收藏与审核区
       </a>
-      <div class="placeholder-card"><strong>功能二</strong>占位卡片，待填充</div>
+
+      <!-- 功能二：查看我的 IP -->
+      <a class="placeholder-card feature-link" href="ip.html">
+        <strong>查看我的 IP</strong>
+        查询当前公网 IP 与归属地
+      </a>
+
       <div class="placeholder-card"><strong>功能三</strong>占位卡片，待填充</div>
     </div>
   </div>
@@ -314,28 +319,18 @@
 <script>
 /* ============================================================
    更新公告弹窗逻辑
-   ------------------------------------------------------------
-   每次发布新版本时，只需改 CURRENT_VERSION 和 UPDATE_NOTES。
-   用户刷新页面时若本地记录版本与 CURRENT_VERSION 不一致，
-   就自动弹出一次公告（同浏览器同版本只弹一次）。
    ============================================================ */
-
-// 当前最新版本号
 const CURRENT_VERSION = "0.1.0";
-
-// 各版本更新内容，key 为版本号，value 为条目数组
 const UPDATE_NOTES = {
   "0.1.0": ["首页初版上线", "加入顶部古诗与问候语", "底部加入开发信息与更新历史"],
   "0.0.1": ["项目初始化"]
 };
 
-// 缓存弹窗节点
 const modalMask    = document.getElementById("updateModal");
 const modalVersion = document.getElementById("modalVersion");
 const modalChanges = document.getElementById("modalChanges");
 const modalClose   = document.getElementById("modalClose");
 
-/** 打开公告弹窗并渲染当前版本的更新条目 */
 function openUpdateModal() {
   modalVersion.textContent = "v" + CURRENT_VERSION;
   modalChanges.innerHTML = "";
@@ -347,19 +342,15 @@ function openUpdateModal() {
   modalMask.classList.add("show");
 }
 
-/** 关闭公告弹窗 */
 function closeUpdateModal() {
   modalMask.classList.remove("show");
 }
 
 modalClose.addEventListener("click", closeUpdateModal);
-
-// 点遮罩空白处关闭
 modalMask.addEventListener("click", (e) => {
   if (e.target === modalMask) closeUpdateModal();
 });
 
-// 页面加载完成后检查是否需要弹公告
 window.addEventListener("load", () => {
   const seen = localStorage.getItem("seenUpdateVersion");
   if (seen !== CURRENT_VERSION) {

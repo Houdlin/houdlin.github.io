@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的 IP · houdlin</title>
+<style>
+  /* ============================================================
+     全局 CSS 变量
+     ============================================================ */
+  :root {
+    --bg: #0b0d12;
+    --bg-soft: #12151d;
+    --card: #161a24;
+    --border: #232838;
+    --text: #e8eaf0;
+    --muted: #8b94a7;
+    --accent: #5b8cff;
+    --accent-soft: rgba(91,140,255,.12);
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ===== 顶部栏 ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11,13,18,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1000px; margin: 0 auto;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--text); text-decoration: none;
+    font-size: 15px; font-weight: 600;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    transition: border-color .2s, color .2s, transform .15s;
+  }
+  .back-btn:hover {
+    border-color: rgba(91,140,255,.5);
+    color: var(--accent);
+    transform: translateX(-2px);
+  }
+  .topbar-title { font-size: 14px; color: var(--muted); }
+
+  /* ===== 主体 ===== */
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 64px 24px 80px;
+  }
+  .page-head { text-align: center; margin-bottom: 40px; }
+  .page-head h1 {
+    font-size: clamp(28px, 5vw, 40px);
+    letter-spacing: -.02em;
+    font-weight: 800;
+  }
+  .page-head h1 .grad {
+    background: linear-gradient(90deg, var(--accent), #8ab4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .page-head p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 10px;
+  }
+
+  /* IP 大卡片 */
+  .ip-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    margin-bottom: 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .ip-card::before {
+    content: "";
+    position: absolute;
+    top: -80px; left: 50%;
+    width: 420px; height: 220px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(91,140,255,.18), transparent 70%);
+    pointer-events: none;
+  }
+  .ip-label {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: .1em;
+    margin-bottom: 10px;
+  }
+  .ip-value {
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 800;
+    letter-spacing: .02em;
+    word-break: break-all;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .ip-value.loading { color: var(--muted); font-size: 20px; font-weight: 600; }
+  .ip-actions {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: transform .15s, border-color .2s, color .2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost {
+    background: var(--bg-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover {
+    border-color: rgba(91,140,255,.5);
+    color: var(--accent);
+  }
+
+  /* 属地信息表 */
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 24px;
+  }
+  .info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px dashed rgba(255,255,255,.06);
+    font-size: 15px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: var(--muted); flex-shrink: 0; }
+  .info-row .v {
+    color: var(--text);
+    text-align: right;
+    word-break: break-all;
+  }
+  .info-row .v.empty { color: var(--muted); }
+
+  .source-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 18px;
+  }
+  .error-box {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,107,107,.35);
+    background: rgba(255,107,107,.1);
+    color: #ff9b9b;
+    border-radius: 10px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .error-box.show { display: block; }
+
+  /* 轻提示 */
+  .toast {
+    position: fixed;
+    left: 50%; bottom: 32px;
+    transform: translateX(-50%) translateY(20px);
+    background: #1f2430;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 80;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 移动端 */
+  @media (max-width: 640px) {
+    .wrap { padding: 44px 20px 60px; }
+    .topbar-title { display: none; }
+    .ip-card { padding: 26px 18px; }
+    .info-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .info-row .v { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部栏 ===== -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">← 返回</a>
+    <span class="topbar-title">我的 IP · houdlin</span>
+  </div>
+</nav>
+
+<!-- ===== 主体 ===== -->
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>我的 <span class="grad">IP</span></h1>
+    <p>自动获取当前公网 IP 与归属地信息</p>
+  </div>
+
+  <!-- IP 展示卡片 -->
+  <section class="ip-card">
+    <div class="ip-label">当前公网 IP</div>
+    <div class="ip-value loading" id="ipValue">正在获取…</div>
+    <div class="ip-actions">
+      <button class="btn btn-primary" id="refreshBtn" type="button">重新获取</button>
+      <button class="btn btn-ghost" id="copyBtn" type="button">复制 IP</button>
+    </div>
+    <div class="error-box" id="errorBox"></div>
+  </section>
+
+  <!-- 属地信息 -->
+  <section class="info-card">
+    <div class="info-row">
+      <span class="k">国家 / 地区</span>
+      <span class="v empty" id="infoCountry">—</span>
+    </div>
+    <div class="info-row">
+      <span class="k">省份 / 区域</span>
+      <span class="v empty" id="infoRegion">—</span>
+    </div>
+    <div class="info-row">
+      <span class="k">城市</span>
+      <span class="v empty" id="infoCity">—</span>
+    </div>
+    <div class="info-row">
+      <span class="k">运营商</span>
+      <span class="v empty" id="infoIsp">—</span>
+    </div>
+  </section>
+
+  <p class="source-note" id="sourceNote">
+    数据来自公共 IP 查询接口，仅供参考。
+  </p>
+
+</main>
+
+<!-- ===== 轻提示 ===== -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   查看 IP 与属地
+   ------------------------------------------------------------
+   依次尝试多个公共接口，任一成功即显示；
+   全部失败时给出提示，可点“重新获取”重试。
+   返回字段统一整理为：
+     { ip, country, region, city, isp, source }
+   ============================================================ */
+
+const ipValue     = document.getElementById("ipValue");
+const errorBox    = document.getElementById("errorBox");
+const sourceNote  = document.getElementById("sourceNote");
+const infoCountry = document.getElementById("infoCountry");
+const infoRegion  = document.getElementById("infoRegion");
+const infoCity    = document.getElementById("infoCity");
+const infoIsp     = document.getElementById("infoIsp");
+const refreshBtn  = document.getElementById("refreshBtn");
+const copyBtn     = document.getElementById("copyBtn");
+const toastEl     = document.getElementById("toast");
+
+let currentIP = "";
+
+/* 轻提示 */
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+}
+
+/* 带超时的 fetch */
+async function fetchWithTimeout(url, timeout = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* 各接口的解析函数：返回统一结构，失败返回 null */
+const providers = [
+  {
+    name: "vore.top",
+    url: "https://api.vore.top/api/IPdata",
+    parse(data) {
+      if (!data || data.code !== 200) return null;
+      const ip = data.ipinfo && data.ipinfo.text;
+      if (!ip) return null;
+      const d = data.ipdata || {};
+      return {
+        ip,
+        country: d.info1 || "",
+        region:  d.info2 || "",
+        city:    d.info3 || "",
+        isp:     d.isp   || "",
+        source:  "api.vore.top"
+      };
+    }
+  },
+  {
+    name: "ipwho.is",
+    url: "https://ipwho.is/?lang=zh-CN",
+    parse(data) {
+      if (!data || data.success === false || !data.ip) return null;
+      return {
+        ip: data.ip,
+        country: data.country || "",
+        region:  data.region || "",
+        city:    data.city || "",
+        isp:     (data.connection && data.connection.isp) || "",
+        source:  "ipwho.is"
+      };
+    }
+  },
+  {
+    name: "ipapi.co",
+    url: "https://ipapi.co/json/",
+    parse(data) {
+      if (!data || !data.ip) return null;
+      return {
+        ip: data.ip,
+        country: data.country_name || "",
+        region:  data.region || "",
+        city:    data.city || "",
+        isp:     data.org || "",
+        source:  "ipapi.co"
+      };
+    }
+  }
+];
+
+/* 设置信息行文本 */
+function setInfo(el, value) {
+  if (value) {
+    el.textContent = value;
+    el.classList.remove("empty");
+  } else {
+    el.textContent = "未知";
+    el.classList.add("empty");
+  }
+}
+
+/* 渲染结果 */
+function renderResult(info) {
+  currentIP = info.ip || "";
+  ipValue.textContent = info.ip || "未知";
+  ipValue.classList.remove("loading");
+
+  setInfo(infoCountry, info.country);
+  setInfo(infoRegion,  info.region);
+  setInfo(infoCity,    info.city);
+  setInfo(infoIsp,     info.isp);
+
+  sourceNote.textContent = `数据来源：${info.source}，仅供参考。`;
+  errorBox.classList.remove("show");
+}
+
+/* 获取 IP：依次尝试各接口 */
+async function loadIP() {
+  ipValue.textContent = "正在获取…";
+  ipValue.classList.add("loading");
+  errorBox.classList.remove("show");
+  sourceNote.textContent = "正在请求接口…";
+
+  for (const p of providers) {
+    try {
+      const data = await fetchWithTimeout(p.url);
+      const info = p.parse(data);
+      if (info && info.ip) {
+        renderResult(info);
+        return;
+      }
+    } catch (e) {
+      // 当前接口失败，继续下一个
+      console.warn("接口失败：", p.name, e);
+    }
+  }
+
+  // 全部失败
+  ipValue.textContent = "获取失败";
+  ipValue.classList.remove("loading");
+  errorBox.textContent = "所有查询接口均不可用，请检查网络后点击“重新获取”。";
+  errorBox.classList.add("show");
+  sourceNote.textContent = "未能获取到数据。";
+}
+
+/* 复制 IP */
+copyBtn.addEventListener("click", async () => {
+  if (!currentIP) {
+    showToast("还没有可复制的 IP");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(currentIP);
+    showToast("IP 已复制");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = currentIP;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("IP 已复制");
+  }
+});
+
+/* 重新获取 */
+refreshBtn.addEventListener("click", loadIP);
+
+/* 初始化 */
+loadIP();
+</script>
+
+</body>
+</html>
