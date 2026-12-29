@@ -304,6 +304,105 @@ button { font-family: inherit; }
   .back-to-top { right: 16px; bottom: 16px; }
 }
 
+/* ===== 自定义滚动条 ===== */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-soft); }
+::-webkit-scrollbar-thumb {
+  background: rgba(91, 140, 255, .35);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(91, 140, 255, .55); }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(42, 106, 255, .25); }
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(42, 106, 255, .45); }
+
+/* ===== 焦点环 ===== */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button:focus-visible, a:focus-visible { outline-offset: 3px; }
+
+/* ===== 涟漪按钮 ===== */
+.ripple {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+.ripple .ripple-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .35);
+  transform: scale(0);
+  animation: ripple-anim .6s linear;
+  pointer-events: none;
+}
+@keyframes ripple-anim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* ===== 3D 倾斜卡片 ===== */
+.tilt {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform .15s ease, border-color .2s, box-shadow .2s;
+}
+.tilt:hover {
+  transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateZ(10px);
+}
+
+/* ===== 滚动揭示 ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== 渐变边框 ===== */
+.grad-border {
+  position: relative;
+  z-index: 0;
+}
+.grad-border::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: calc(var(--radius) + 2px);
+  background: linear-gradient(135deg, var(--accent), #8ab4ff, #a855f7);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity .3s ease;
+  filter: blur(4px);
+}
+.grad-border:hover::before { opacity: .7; }
+
+/* ===== 闪亮扫光 ===== */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.12) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: shimmer-sweep 2.5s infinite;
+}
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-100%); }
+  80% { transform: translateX(100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ===== 磁吸按钮 ===== */
+.magnetic { display: inline-block; transition: transform .15s ease; }
+
 /* ===== 辅助类 ===== */
 .sr-only {
   position: absolute; width: 1px; height: 1px;

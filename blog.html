@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="houdlin 的博客与动态，记录更新日志、技术文章与生活随笔。">
-<meta name="keywords" content="houdlin, 博客, 动态, 更新日志">
+<meta name="description" content="houdlin 的更新日志，记录站点更新、技术文章与生活随笔。">
+<meta name="keywords" content="houdlin, 更新日志, 站点更新">
 <meta name="author" content="houdlin">
-<title>博客 · houdlin</title>
+<title>更新日志 · houdlin</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="common.css">
@@ -103,7 +103,7 @@
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="back-btn" href="index.html">← 返回</a>
-    <span class="topbar-title">博客 / 动态</span>
+    <span class="topbar-title">更新日志</span>
   </div>
 </nav>
 
@@ -113,7 +113,7 @@
 <div class="layout">
   <div class="main-head">
     <div>
-      <h2>更新日志 & 文章</h2>
+      <h2>更新日志</h2>
       <span class="count-text" id="countText"></span>
     </div>
   </div>
@@ -124,6 +124,13 @@
 
 <script>
 const BLOGS = [
+  {
+    id: "v1-0-1",
+    date: "2026-01-06",
+    title: "v1.0.1 完善一些已知问题",
+    summary: "修复作品页卡片不可见问题；全局背景新增粒子连线效果；将博客/动态统一改为更新日志；优化页面结构与内容。",
+    tags: ["更新日志"]
+  },
   {
     id: "v1-0-0",
     date: "2026-01-05",
@@ -223,6 +230,7 @@ initTheme();
 renderBlogs();
 </script>
 <script src="bg-particles.js"></script>
+<script src="common.js"></script>
 
 </body>
 </html>
