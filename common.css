@@ -195,8 +195,8 @@ button { font-family: inherit; }
 
 /* ===== 返回顶部 ===== */
 .back-to-top {
-  position: fixed;
-  right: 24px; bottom: 24px;
+  position: fixed !important;
+  right: 16px; bottom: 16px;
   width: 44px; height: 44px;
   border-radius: 50%;
   background: var(--card);
@@ -219,8 +219,8 @@ button { font-family: inherit; }
 
 /* ===== 主题切换按钮 ===== */
 .theme-toggle {
-  position: fixed;
-  right: 24px; top: 24px;
+  position: fixed !important;
+  right: 16px; top: 16px;
   width: 40px; height: 40px;
   border-radius: 50%;
   background: var(--card);
