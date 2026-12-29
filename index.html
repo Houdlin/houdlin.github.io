@@ -256,9 +256,9 @@
     <div class="footer-col">
       <h3>更新历史</h3>
       <ul id="changelog">
+        <li><span class="ver">v1.0.2</span>完善一些已知问题</li>
         <li><span class="ver">v1.0.1</span>完善一些已知问题</li>
         <li><span class="ver">v1.0.0</span>全面重构公共样式 / 新增深色/浅色主题切换 / 新增返回顶部按钮 / 热门网站扩充更多分类与站点 / 作品页支持多文件与下载统计 / 新增 PWA 支持</li>
-        <li><span class="ver">v0.2.2</span>新增 Nexus Mods、软件下载 Desktops.exe、作品子页面</li>
       </ul>
     </div>
   </div>
@@ -336,8 +336,9 @@ backToTop.addEventListener("click", () => {
 /* ============================================================
    更新公告弹窗逻辑
    ============================================================ */
-const CURRENT_VERSION = "1.0.1";
+const CURRENT_VERSION = "1.0.2";
 const UPDATE_NOTES = {
+  "1.0.2": ["完善一些已知问题"],
   "1.0.1": ["完善一些已知问题"],
   "1.0.0": ["全面重构公共样式", "新增深色/浅色主题切换", "新增返回顶部按钮", "热门网站扩充更多分类与站点", "作品页支持多文件与下载统计", "新增 PWA 支持"],
   "0.2.2": ["新增 Nexus Mods（N网）", "软件下载新增 Desktops.exe", "新增作品子页面"],
