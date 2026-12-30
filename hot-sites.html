@@ -240,6 +240,7 @@
     transition: fill .2s, stroke .2s;
   }
   .star-btn.active svg { fill: #ffd54f; stroke: #ffd54f; }
+  .custom-del-btn { font-size: 18px; line-height: 1; }
 
   /* 审核区投票栏 */
   .vote-bar {
@@ -448,6 +449,26 @@
   </div>
 </div>
 
+<!-- ===== 自定义链接弹窗 ===== -->
+<div class="modal-mask" id="customModal">
+  <div class="modal">
+    <h3>添加自定义链接</h3>
+    <div class="form-field">
+      <label for="customName">名称：</label>
+      <input type="text" id="customName" placeholder="例如：我的博客">
+    </div>
+    <div class="form-field">
+      <label for="customUrl">URL：</label>
+      <input type="text" id="customUrl" placeholder="https://...">
+    </div>
+    <p class="form-error" id="customError"></p>
+    <div class="actions">
+      <button class="btn btn-ghost" id="customCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="customOk" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 轻提示 ===== -->
 <div class="toast" id="toast"></div>
 
@@ -462,6 +483,7 @@
 const CATEGORIES = [
   { id: "all",       name: "全部",           icon: "🌐", tab: "both" },
   { id: "fav",       name: "我的收藏",       icon: "⭐", tab: "both" },
+  { id: "custom",    name: "自定义链接",     icon: "🔗", tab: "both" },
   { id: "games",     name: "游戏平台",       icon: "🎮", tab: "websites" },
   { id: "tools",     name: "工具",           icon: "🛠", tab: "websites" },
   { id: "study",     name: "学习",           icon: "📚", tab: "websites" },
@@ -1021,6 +1043,7 @@ let currentKeyword  = "";
 let favorites       = [];
 let submissions     = [];
 let votes           = {};
+let customLinks     = [];
 
 let batchMode       = false;
 let selectedIds     = new Set();
@@ -1029,6 +1052,7 @@ let pendingDeleteId = null;
 const FAV_KEY        = "houdlin_favorites";
 const SUBMISSIONS_KEY = "houdlin_submissions";
 const VOTES_KEY      = "houdlin_votes";
+const CUSTOM_KEY     = "houdlin_custom_links";
 
 /* ============================================================
    工具
@@ -1114,6 +1138,17 @@ function saveVotes() {
   localStorage.setItem(VOTES_KEY, JSON.stringify(votes));
 }
 
+function loadCustomLinks() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_KEY);
+    customLinks = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(customLinks)) customLinks = [];
+  } catch (e) { customLinks = []; }
+}
+function saveCustomLinks() {
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customLinks));
+}
+
 /* ============================================================
    长按工具
    ============================================================ */
@@ -1193,6 +1228,11 @@ function renderCategories() {
 function renderSites() {
   if (currentCategory === "audit") {
     renderAudit();
+    return;
+  }
+
+  if (currentCategory === "custom") {
+    renderCustomLinks();
     return;
   }
 
@@ -1304,6 +1344,111 @@ function createMoreCard() {
   card.addEventListener("click", openSubmitModal);
   return card;
 }
+
+/* ============================================================
+   自定义链接
+   ============================================================ */
+function renderCustomLinks() {
+  document.getElementById("currentTitle").textContent = "自定义链接";
+  document.getElementById("countText").textContent = `共 ${customLinks.length} 个`;
+
+  const tools = document.getElementById("headTools");
+  tools.innerHTML = "";
+  const addBtn = document.createElement("button");
+  addBtn.className = "btn btn-primary btn-sm";
+  addBtn.textContent = "＋ 添加链接";
+  addBtn.addEventListener("click", openCustomModal);
+  tools.appendChild(addBtn);
+
+  const grid = document.getElementById("siteGrid");
+  grid.innerHTML = "";
+
+  if (customLinks.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "还没有自定义链接，点击右上角「＋ 添加链接」添加常用网址";
+    grid.appendChild(empty);
+    return;
+  }
+
+  customLinks.forEach(link => grid.appendChild(createCustomCard(link)));
+}
+
+function createCustomCard(link) {
+  const card = document.createElement("div");
+  card.className = "site-card anime-fade-up";
+  const faviconUrl = getFaviconUrl(link.url);
+  card.innerHTML = `
+    <a class="site-link" href="${link.url}" target="_blank" rel="noopener">
+      <div class="site-icon">
+        <span class="fallback">🔗</span>
+        ${faviconUrl ? `<img class="site-favicon" src="${faviconUrl}" alt="">` : ""}
+      </div>
+      <div class="site-name">${escapeHtml(link.name)}</div>
+      <div class="site-desc">${escapeHtml(link.url)}</div>
+    </a>
+    <div class="fav-bar">
+      <button class="star-btn custom-del-btn" type="button" aria-label="删除">🗑️</button>
+    </div>
+  `;
+
+  const iconEl = card.querySelector(".site-icon");
+  const img = iconEl.querySelector(".site-favicon");
+  if (img) {
+    img.addEventListener("load", () => iconEl.classList.add("loaded"));
+    img.addEventListener("error", () => img.remove());
+  }
+
+  card.querySelector(".custom-del-btn").addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    customLinks = customLinks.filter(l => l.id !== link.id);
+    saveCustomLinks();
+    renderCustomLinks();
+    showToast("已删除");
+  });
+
+  return card;
+}
+
+function openCustomModal() {
+  document.getElementById("customName").value = "";
+  document.getElementById("customUrl").value = "";
+  document.getElementById("customError").textContent = "";
+  document.getElementById("customModal").classList.add("show");
+}
+
+document.getElementById("customOk").addEventListener("click", () => {
+  const nameEl = document.getElementById("customName");
+  const urlEl  = document.getElementById("customUrl");
+  const errEl  = document.getElementById("customError");
+
+  const name = nameEl.value.trim();
+  let url    = urlEl.value.trim();
+
+  if (!name) { errEl.textContent = "请填写名称"; return; }
+  if (!url)  { errEl.textContent = "请填写 URL"; return; }
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  try { new URL(url); }
+  catch (e) { errEl.textContent = "URL 格式不正确"; return; }
+
+  customLinks.push({
+    id: "custom_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    name: name,
+    url: url
+  });
+  saveCustomLinks();
+  document.getElementById("customModal").classList.remove("show");
+  renderCustomLinks();
+  showToast("已添加");
+});
+
+document.getElementById("customCancel").addEventListener("click", () => {
+  document.getElementById("customModal").classList.remove("show");
+});
+document.getElementById("customModal").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove("show");
+});
 
 /* ============================================================
    审核区（含批量删除）
@@ -1588,6 +1733,7 @@ document.querySelectorAll("#topTabs .tab-item").forEach(btn => {
 loadFavorites();
 loadSubmissions();
 loadVotes();
+loadCustomLinks();
 initBackToTop();
 ensureCategoryValid();
 renderTopTabs();

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="houdlin 在线工具集：JSON 格式化、时间戳互转、Base64 编解码、颜色转换、随机密码、二维码生成。">
+<meta name="keywords" content="houdlin, 工具集, JSON格式化, 时间戳, Base64, 颜色转换, 随机密码, 二维码">
+<meta name="author" content="houdlin">
+<title>工具集 · houdlin</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛠️%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="common.css">
+<script src="theme-init.js"></script>
+<style>
+  .topbar-inner { max-width: 1200px; }
+
+  .tools-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  .tools-head {
+    margin-bottom: 20px;
+  }
+  .tools-head h2 { font-size: 20px; letter-spacing: -.01em; }
+  .tools-head .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* 工具标签页 */
+  .tool-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .tool-tab {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .tool-tab:hover { color: var(--text); }
+  .tool-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .tool-panel { display: none; }
+  .tool-panel.active { display: block; }
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .panel-card h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .panel-card .desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  textarea.tool-input, input.tool-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 12px 14px;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  input.tool-input { font-family: inherit; }
+  textarea.tool-input:focus, input.tool-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea.tool-input.code { min-height: 160px; }
+  textarea.tool-input.small { min-height: 72px; }
+
+  .tool-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .tool-output {
+    margin-top: 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 48px;
+    word-break: break-all;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  .tool-output:empty { display: none; }
+  .tool-output.ok { border-color: rgba(76, 217, 100, .5); }
+  .tool-output.err { border-color: rgba(255, 107, 107, .5); color: var(--danger); }
+
+  /* 随机密码展示 */
+  .pw-display {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 18px;
+    letter-spacing: .05em;
+    word-break: break-all;
+    padding: 14px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    text-align: center;
+  }
+
+  /* 颜色预览块 */
+  .color-preview {
+    width: 100%;
+    height: 60px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  /* 二维码图片 */
+  .qr-img {
+    display: block;
+    margin: 0 auto;
+    max-width: 220px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  /* 表单行 */
+  .field-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .field-row label {
+    font-size: 14px;
+    color: var(--muted);
+    min-width: 90px;
+  }
+  .field-row .grow { flex: 1; min-width: 180px; }
+
+  @media (max-width: 768px) {
+    .tools-wrap { padding: 16px; }
+    .topbar-inner { padding: 12px 16px; }
+    .back-btn { padding: 7px 12px; font-size: 14px; }
+    .topbar-title { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">← 返回</a>
+    <span class="topbar-title">工具集</span>
+  </div>
+</nav>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">🌙</button>
+<button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
+
+<div class="tools-wrap">
+  <div class="tools-head">
+    <h2>在线工具集</h2>
+    <p class="sub">JSON 格式化 · 时间戳 · Base64 · 颜色 · 密码 · 二维码</p>
+  </div>
+
+  <div class="tool-tabs" id="toolTabs">
+    <button class="tool-tab active" data-tool="json" type="button">JSON 格式化</button>
+    <button class="tool-tab" data-tool="ts" type="button">时间戳</button>
+    <button class="tool-tab" data-tool="b64" type="button">Base64</button>
+    <button class="tool-tab" data-tool="color" type="button">颜色转换</button>
+    <button class="tool-tab" data-tool="pw" type="button">随机密码</button>
+    <button class="tool-tab" data-tool="qr" type="button">二维码</button>
+  </div>
+
+  <!-- ===== JSON 格式化 ===== -->
+  <section class="tool-panel active" id="panel-json">
+    <div class="panel-card">
+      <h3>JSON 格式化 / 压缩</h3>
+      <p class="desc">粘贴 JSON 文本，一键美化或压缩。</p>
+      <textarea class="tool-input code" id="jsonInput" placeholder='{"name":"houdlin","num":123,"ok":true}'></textarea>
+      <div class="tool-actions">
+        <button class="btn btn-primary btn-sm" id="jsonFormat" type="button">格式化</button>
+        <button class="btn btn-ghost btn-sm" id="jsonMinify" type="button">压缩</button>
+        <button class="btn btn-ghost btn-sm" id="jsonClear" type="button">清空</button>
+      </div>
+      <div class="tool-output" id="jsonOutput"></div>
+    </div>
+  </section>
+
+  <!-- ===== 时间戳 ===== -->
+  <section class="tool-panel" id="panel-ts">
+    <div class="panel-card">
+      <h3>时间戳互转</h3>
+      <p class="desc">Unix 时间戳（秒 / 毫秒）与日期时间互转。</p>
+      <div class="field-row">
+        <label>时间戳 → 日期</label>
+        <input class="tool-input grow" id="tsInput" placeholder="如 1736899200 或 1736899200000">
+        <button class="btn btn-primary btn-sm" id="tsToDate" type="button">转换</button>
+      </div>
+      <div class="field-row">
+        <label>日期 → 时间戳</label>
+        <input class="tool-input grow" id="dateInput" placeholder="如 2026-01-15 12:00:00">
+        <button class="btn btn-primary btn-sm" id="dateToTs" type="button">转换</button>
+      </div>
+      <div class="tool-output" id="tsOutput"></div>
+    </div>
+  </section>
+
+  <!-- ===== Base64 ===== -->
+  <section class="tool-panel" id="panel-b64">
+    <div class="panel-card">
+      <h3>Base64 编解码</h3>
+      <p class="desc">支持中文（UTF-8）编码与解码。</p>
+      <textarea class="tool-input small" id="b64Input" placeholder="输入要编码 / 解码的文本"></textarea>
+      <div class="tool-actions">
+        <button class="btn btn-primary btn-sm" id="b64Encode" type="button">编码</button>
+        <button class="btn btn-ghost btn-sm" id="b64Decode" type="button">解码</button>
+        <button class="btn btn-ghost btn-sm" id="b64Clear" type="button">清空</button>
+      </div>
+      <div class="tool-output" id="b64Output"></div>
+    </div>
+  </section>
+
+  <!-- ===== 颜色转换 ===== -->
+  <section class="tool-panel" id="panel-color">
+    <div class="panel-card">
+      <h3>颜色转换</h3>
+      <p class="desc">HEX / RGB / HSL 互转。</p>
+      <div class="color-preview" id="colorPreview"></div>
+      <div class="field-row">
+        <label>输入颜色</label>
+        <input class="tool-input grow" id="colorInput" placeholder="#5b8cff 或 rgb(91,140,255) 或 hsl(220,100%,68%)">
+        <button class="btn btn-primary btn-sm" id="colorConvert" type="button">转换</button>
+      </div>
+      <div class="tool-output" id="colorOutput"></div>
+    </div>
+  </section>
+
+  <!-- ===== 随机密码 ===== -->
+  <section class="tool-panel" id="panel-pw">
+    <div class="panel-card">
+      <h3>随机密码生成</h3>
+      <p class="desc">生成强随机密码，可自定义长度与字符集。</p>
+      <div class="field-row">
+        <label>长度</label>
+        <input class="tool-input grow" id="pwLen" type="number" min="4" max="128" value="16">
+      </div>
+      <div class="field-row">
+        <label>字符集</label>
+        <label style="min-width:auto;"><input type="checkbox" id="pwUpper" checked> 大写</label>
+        <label style="min-width:auto;"><input type="checkbox" id="pwLower" checked> 小写</label>
+        <label style="min-width:auto;"><input type="checkbox" id="pwNum" checked> 数字</label>
+        <label style="min-width:auto;"><input type="checkbox" id="pwSym" checked> 符号</label>
+      </div>
+      <div class="tool-actions">
+        <button class="btn btn-primary btn-sm" id="pwGenerate" type="button">生成</button>
+        <button class="btn btn-ghost btn-sm" id="pwCopy" type="button">复制</button>
+      </div>
+      <div class="pw-display" id="pwOutput">点击「生成」获取密码</div>
+    </div>
+  </section>
+
+  <!-- ===== 二维码 ===== -->
+  <section class="tool-panel" id="panel-qr">
+    <div class="panel-card">
+      <h3>二维码生成</h3>
+      <p class="desc">输入文本或网址，生成二维码图片。</p>
+      <textarea class="tool-input small" id="qrInput" placeholder="输入网址或文本，如 https://example.com"></textarea>
+      <div class="tool-actions">
+        <button class="btn btn-primary btn-sm" id="qrGenerate" type="button">生成</button>
+      </div>
+      <div class="tool-output" id="qrOutput" style="text-align:center;"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   工具集页逻辑
+   ============================================================ */
+
+/* 轻提示 */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* 标签页切换 */
+document.getElementById("toolTabs").addEventListener("click", (e) => {
+  const tab = e.target.closest(".tool-tab");
+  if (!tab) return;
+  document.querySelectorAll(".tool-tab").forEach(t => t.classList.toggle("active", t === tab));
+  document.querySelectorAll(".tool-panel").forEach(p => {
+    p.classList.toggle("active", p.id === "panel-" + tab.dataset.tool);
+  });
+});
+
+/* ===== JSON ===== */
+document.getElementById("jsonFormat").addEventListener("click", () => {
+  const out = document.getElementById("jsonOutput");
+  const raw = document.getElementById("jsonInput").value.trim();
+  if (!raw) { out.className = "tool-output"; out.textContent = ""; return; }
+  try {
+    const obj = JSON.parse(raw);
+    out.textContent = JSON.stringify(obj, null, 2);
+    out.className = "tool-output ok";
+  } catch (err) {
+    out.textContent = "JSON 解析失败：" + err.message;
+    out.className = "tool-output err";
+  }
+});
+document.getElementById("jsonMinify").addEventListener("click", () => {
+  const out = document.getElementById("jsonOutput");
+  const raw = document.getElementById("jsonInput").value.trim();
+  if (!raw) { out.className = "tool-output"; out.textContent = ""; return; }
+  try {
+    out.textContent = JSON.stringify(JSON.parse(raw));
+    out.className = "tool-output ok";
+  } catch (err) {
+    out.textContent = "JSON 解析失败：" + err.message;
+    out.className = "tool-output err";
+  }
+});
+document.getElementById("jsonClear").addEventListener("click", () => {
+  document.getElementById("jsonInput").value = "";
+  const out = document.getElementById("jsonOutput");
+  out.className = "tool-output"; out.textContent = "";
+});
+
+/* ===== 时间戳 ===== */
+function pad(n) { return String(n).padStart(2, "0"); }
+function fmtDate(d) {
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+    " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+}
+document.getElementById("tsToDate").addEventListener("click", () => {
+  const out = document.getElementById("tsOutput");
+  const raw = document.getElementById("tsInput").value.trim();
+  if (!raw) { out.className = "tool-output"; out.textContent = ""; return; }
+  let num = Number(raw);
+  if (!Number.isFinite(num)) {
+    out.textContent = "请输入有效数字"; out.className = "tool-output err"; return;
+  }
+  /* 小于 1e12 视为秒，否则视为毫秒 */
+  const ms = Math.abs(num) < 1e12 ? num * 1000 : num;
+  const d = new Date(ms);
+  if (isNaN(d.getTime())) {
+    out.textContent = "时间戳超出范围"; out.className = "tool-output err"; return;
+  }
+  out.textContent = "本地时间：" + fmtDate(d) + "\nUTC 时间：" + d.toISOString().replace("T", " ").slice(0, 19);
+  out.className = "tool-output ok";
+});
+document.getElementById("dateToTs").addEventListener("click", () => {
+  const out = document.getElementById("tsOutput");
+  const raw = document.getElementById("dateInput").value.trim();
+  if (!raw) { out.className = "tool-output"; out.textContent = ""; return; }
+  /* 兼容 "2026-01-15 12:00:00" 与 "2026-01-15" 等 */
+  let d = new Date(raw.replace(" ", "T"));
+  if (isNaN(d.getTime())) d = new Date(raw);
+  if (isNaN(d.getTime())) {
+    out.textContent = "日期格式无法解析，请用 2026-01-15 12:00:00 形式";
+    out.className = "tool-output err"; return;
+  }
+  const sec = Math.floor(d.getTime() / 1000);
+  out.textContent = "秒：" + sec + "\n毫秒：" + d.getTime();
+  out.className = "tool-output ok";
+});
+
+/* ===== Base64 ===== */
+function b64Encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function b64Decode(str) {
+  const bin = atob(str);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+document.getElementById("b64Encode").addEventListener("click", () => {
+  const out = document.getElementById("b64Output");
+  const raw = document.getElementById("b64Input").value;
+  if (!raw) { out.className = "tool-output"; out.textContent = ""; return; }
+  out.textContent = b64Encode(raw);
+  out.className = "tool-output ok";
+});
+document.getElementById("b64Decode").addEventListener("click", () => {
+  const out = document.getElementById("b64Output");
+  const raw = document.getElementById("b64Input").value.trim();
+  if (!raw) { out.className = "tool-output"; out.textContent = ""; return; }
+  try {
+    out.textContent = b64Decode(raw);
+    out.className = "tool-output ok";
+  } catch (err) {
+    out.textContent = "Base64 解码失败：" + err.message;
+    out.className = "tool-output err";
+  }
+});
+document.getElementById("b64Clear").addEventListener("click", () => {
+  document.getElementById("b64Input").value = "";
+  const out = document.getElementById("b64Output");
+  out.className = "tool-output"; out.textContent = "";
+});
+
+/* ===== 颜色转换 ===== */
+function hexToRgb(hex) {
+  hex = hex.replace("#", "");
+  if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+  const n = parseInt(hex, 16);
+  if (hex.length !== 6 || isNaN(n)) return null;
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+}
+function rgbToHex(r, g, b) {
+  return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+}
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      case b: h = (r - g) / d + 4; break;
+    }
+    h *= 60;
+  }
+  return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+}
+function hslToRgb(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+}
+function parseColor(str) {
+  str = str.trim().toLowerCase();
+  let rgb = null;
+  if (str.startsWith("#")) {
+    rgb = hexToRgb(str);
+  } else {
+    const m = str.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+    if (m) {
+      rgb = [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])];
+    } else {
+      const h = str.match(/hsla?\(\s*(\d+)[,\s]+(\d+)%?[,\s]+(\d+)%?/);
+      if (h) rgb = hslToRgb(parseInt(h[1]), parseInt(h[2]), parseInt(h[3]));
+    }
+  }
+  if (!rgb) return null;
+  if (rgb.some(v => v < 0 || v > 255)) return null;
+  return rgb;
+}
+document.getElementById("colorConvert").addEventListener("click", () => {
+  const out = document.getElementById("colorOutput");
+  const preview = document.getElementById("colorPreview");
+  const raw = document.getElementById("colorInput").value;
+  if (!raw.trim()) { out.className = "tool-output"; out.textContent = ""; preview.style.background = ""; return; }
+  const rgb = parseColor(raw);
+  if (!rgb) {
+    out.textContent = "无法解析颜色，请用 #5b8cff / rgb(91,140,255) / hsl(220,100%,68%) 形式";
+    out.className = "tool-output err";
+    preview.style.background = "";
+    return;
+  }
+  const [r, g, b] = rgb;
+  const hex = rgbToHex(r, g, b);
+  const [h, s, l] = rgbToHsl(r, g, b);
+  preview.style.background = hex;
+  out.textContent = "HEX：" + hex +
+    "\nRGB：rgb(" + r + ", " + g + ", " + b + ")" +
+    "\nHSL：hsl(" + h + ", " + s + "%, " + l + "%)";
+  out.className = "tool-output ok";
+});
+
+/* ===== 随机密码 ===== */
+function generatePw() {
+  const len = Math.min(128, Math.max(4, parseInt(document.getElementById("pwLen").value, 10) || 16));
+  const sets = [];
+  if (document.getElementById("pwUpper").checked) sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  if (document.getElementById("pwLower").checked) sets.push("abcdefghijklmnopqrstuvwxyz");
+  if (document.getElementById("pwNum").checked) sets.push("0123456789");
+  if (document.getElementById("pwSym").checked) sets.push("!@#$%^&*()-_=+[]{};:,.<>?");
+  if (sets.length === 0) {
+    showToast("请至少勾选一种字符类型");
+    return null;
+  }
+  const pool = sets.join("");
+  const arr = new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  let pw = "";
+  for (let i = 0; i < len; i++) pw += pool[arr[i] % pool.length];
+  return pw;
+}
+document.getElementById("pwGenerate").addEventListener("click", () => {
+  const pw = generatePw();
+  if (pw) document.getElementById("pwOutput").textContent = pw;
+});
+document.getElementById("pwCopy").addEventListener("click", async () => {
+  const text = document.getElementById("pwOutput").textContent;
+  if (!text || text === "点击「生成」获取密码") {
+    showToast("请先生成密码");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("已复制到剪贴板");
+  } catch (e) {
+    showToast("复制失败，请手动复制");
+  }
+});
+
+/* ===== 二维码 ===== */
+document.getElementById("qrGenerate").addEventListener("click", () => {
+  const out = document.getElementById("qrOutput");
+  const raw = document.getElementById("qrInput").value.trim();
+  if (!raw) { out.className = "tool-output"; out.innerHTML = ""; return; }
+  const url = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(raw);
+  out.innerHTML = '<img class="qr-img" src="' + url + '" alt="二维码">';
+  out.className = "tool-output";
+});
+
+/* 返回顶部 */
+const backToTop = document.getElementById("backToTop");
+window.addEventListener("scroll", () => {
+  backToTop.classList.toggle("show", window.scrollY > 200);
+}, { passive: true });
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* PWA */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(console.error);
+}
+</script>
+<script src="bg-particles.js"></script>
+<script src="common.js"></script>
+
+</body>
+</html>

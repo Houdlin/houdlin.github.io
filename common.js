@@ -85,12 +85,22 @@
   /* ===== 主题与护眼模式 ===== */
   const THEME_KEY = 'houdlin_theme';
   const EYE_KEY = 'houdlin_eye-care';
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   let isTransitioning = false;
   let appliedTheme = null;
   let themeOverlay = null;
 
+  /* 存储偏好：'light' | 'dark' | 'auto'（默认 dark） */
   function getBaseTheme() {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    const v = localStorage.getItem(THEME_KEY);
+    return (v === 'light' || v === 'auto') ? v : 'dark';
+  }
+
+  /* 将 'auto' 解析为实际的 light/dark（跟随系统） */
+  function getResolvedTheme() {
+    const base = getBaseTheme();
+    if (base === 'auto') return systemDark.matches ? 'dark' : 'light';
+    return base;
   }
 
   function isEyeCare() {
@@ -99,7 +109,7 @@
 
   function getEffectiveTheme() {
     if (isEyeCare()) return 'eye-care';
-    return getBaseTheme();
+    return getResolvedTheme();
   }
 
   function applyThemeRaw(theme) {
@@ -110,7 +120,7 @@
       html.setAttribute('data-theme', theme);
     }
     appliedTheme = theme || 'dark';
-    updateThemeIcon(theme);
+    updateThemeIcon();
     const eyeBtn = document.querySelector('.eye-care-toggle');
     if (eyeBtn) {
       eyeBtn.classList.toggle('active', theme === 'eye-care');
@@ -118,12 +128,20 @@
     }
   }
 
-  function updateThemeIcon(theme) {
+  function updateThemeIcon() {
     const btn = document.querySelector('.theme-toggle');
     if (!btn) return;
-    const isLight = theme === 'light';
-    btn.innerHTML = isLight ? '☀️' : '🌙';
-    btn.setAttribute('aria-label', isLight ? '切换深色模式' : '切换浅色模式');
+    const pref = getBaseTheme(); // 'light' | 'dark' | 'auto'
+    if (pref === 'light') {
+      btn.innerHTML = '☀️';
+      btn.setAttribute('aria-label', '切换自动模式');
+    } else if (pref === 'auto') {
+      btn.innerHTML = '🌗';
+      btn.setAttribute('aria-label', '切换深色模式');
+    } else {
+      btn.innerHTML = '🌙';
+      btn.setAttribute('aria-label', '切换浅色模式');
+    }
   }
 
   function ensureThemeOverlay() {
@@ -202,14 +220,15 @@
     if (isTransitioning) return; // 冷却间隔内忽略点击，保证每次切换都有动画
     if (isEyeCare()) {
       localStorage.setItem(EYE_KEY, 'false');
-      const base = getBaseTheme();
-      setTheme(base, true);
+      updateThemeIcon();
+      setTheme(getResolvedTheme(), true);
       return;
     }
     const current = getBaseTheme();
-    const next = current === 'dark' ? 'light' : 'dark';
+    const next = current === 'dark' ? 'light' : (current === 'light' ? 'auto' : 'dark');
     localStorage.setItem(THEME_KEY, next);
-    setTheme(next, true);
+    updateThemeIcon();
+    setTheme(getResolvedTheme(), true);
   }
 
   function toggleEyeCare() {
@@ -237,9 +256,7 @@
   }
 
   function initTheme() {
-    const savedTheme = getBaseTheme();
-    const eyeCare = isEyeCare();
-    applyThemeRaw(eyeCare ? 'eye-care' : savedTheme);
+    applyThemeRaw(getEffectiveTheme());
     injectEyeCareButton();
     ensureThemeOverlay();
     document.querySelectorAll('.theme-toggle').forEach(btn => {
@@ -249,6 +266,11 @@
     document.querySelectorAll('.eye-care-toggle').forEach(btn => {
       btn.removeEventListener('click', toggleEyeCare);
       btn.addEventListener('click', toggleEyeCare);
+    });
+    /* 跟随系统：处于「自动」时，系统深浅色变化则实时切换 */
+    systemDark.addEventListener('change', () => {
+      if (isEyeCare()) return;
+      if (getBaseTheme() === 'auto') applyThemeRaw(getResolvedTheme());
     });
   }
 

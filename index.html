@@ -134,6 +134,120 @@
     color: var(--muted); font-size: 13px;
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
   }
+
+  /* ===== 聚合搜索框 ===== */
+  .search-box-home {
+    max-width: 640px;
+    margin: 28px auto 0;
+  }
+  .search-engines {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .search-engines .engine {
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .search-engines .engine:hover { color: var(--text); }
+  .search-engines .engine.active {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .search-row {
+    display: flex;
+    gap: 10px;
+  }
+  .search-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .search-row input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .search-row input::placeholder { color: var(--muted); }
+
+  /* ===== 首页角标组件（天气 / 时钟 / 日期 / 倒计时） ===== */
+  .home-widget {
+    position: fixed;
+    left: 16px; bottom: 16px;
+    z-index: 40;
+    min-width: 200px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .home-widget .widget-weather { color: var(--muted); }
+  .home-widget .widget-time {
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+  }
+  .home-widget .widget-date { color: var(--muted); font-size: 12px; }
+  .home-widget .widget-countdown {
+    margin-top: 6px;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .home-widget .widget-countdown:hover { text-decoration: underline; }
+
+  /* 表单（倒计时弹窗） */
+  .form-field { margin-bottom: 16px; }
+  .form-field label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .form-field input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-field input:focus { border-color: var(--accent); }
+  .form-error {
+    color: var(--danger);
+    font-size: 13px;
+    min-height: 20px;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .home-widget { left: 12px; bottom: 12px; min-width: 168px; font-size: 12px; }
+    .home-widget .widget-time { font-size: 18px; }
+  }
 </style>
 </head>
 <body>
@@ -158,6 +272,22 @@
     <h1>Hello <span class="grad">World</span>！</h1>
     <p>这里是我的作品与动态页面。向下滑动可以看到开发信息和更新历史。</p>
 
+    <!-- 聚合搜索框 -->
+    <div class="search-box-home">
+      <div class="search-engines">
+        <button class="engine" data-engine="google" type="button">Google</button>
+        <button class="engine" data-engine="baidu" type="button">百度</button>
+        <button class="engine" data-engine="bing" type="button">Bing</button>
+        <button class="engine" data-engine="bilibili" type="button">B站</button>
+        <button class="engine" data-engine="zhihu" type="button">知乎</button>
+        <button class="engine" data-engine="github" type="button">GitHub</button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="searchInputHome" placeholder="输入搜索内容，回车直达…" autocomplete="off">
+        <button class="btn btn-primary" id="searchBtnHome" type="button">搜索</button>
+      </div>
+    </div>
+
     <div class="btn-group">
       <a class="btn btn-primary ripple magnetic" href="#features">进入功能区</a>
       <a class="btn btn-ghost ripple magnetic" href="#about">关于我</a>
@@ -171,7 +301,7 @@
   <div class="container">
     <div class="section-head">
       <h2>功能区</h2>
-      <p>已上线三大功能，后续持续补充</p>
+      <p>已上线四大功能，后续持续补充</p>
     </div>
     <div class="placeholder-grid">
 
@@ -191,6 +321,12 @@
       <a class="placeholder-card feature-link tilt reveal" style="--anim-delay:.15s;" href="works.html">
         <strong>作品</strong>
         个人作品展示与下载
+      </a>
+
+      <!-- 功能四：工具集 -->
+      <a class="placeholder-card feature-link tilt reveal" style="--anim-delay:.2s;" href="tools.html">
+        <strong>工具集</strong>
+        JSON / 时间戳 / Base64 / 颜色 / 密码 / 二维码
       </a>
     </div>
   </div>
@@ -237,10 +373,9 @@
     <div class="footer-col">
       <h3>更新历史</h3>
       <ul id="changelog">
+        <li><span class="ver">v1.1.0</span>新增聚合搜索、自定义链接、时钟天气倒计时、工具集页面、古诗轮换、跟随系统主题</li>
         <li><span class="ver">v1.0.4</span>修复已知问题（主页黑屏 / 友链空白 / 主题按钮 / 切换闪烁），波浪动画提速</li>
         <li><span class="ver">v1.0.3</span>新增主题切换过渡动画 / 新增护眼模式 / 首页文案与版本更新</li>
-        <li><span class="ver">v1.0.2</span>完善一些已知问题</li>
-        <li><span class="ver">v1.0.1</span>完善一些已知问题</li>
       </ul>
     </div>
   </div>
@@ -266,6 +401,35 @@
   </div>
 </div>
 
+<!-- ===== 首页角标组件（天气 / 时钟 / 日期 / 倒计时） ===== -->
+<div class="home-widget" id="homeWidget">
+  <div class="widget-weather" id="widgetWeather">🌡 定位中…</div>
+  <div class="widget-time" id="widgetTime">--:--:--</div>
+  <div class="widget-date" id="widgetDate"></div>
+  <div class="widget-countdown" id="widgetCountdown" title="点击设置倒计时">＋ 设置倒计时</div>
+</div>
+
+<!-- ===== 倒计时弹窗 ===== -->
+<div class="modal-mask" id="countdownModal">
+  <div class="modal">
+    <h3>倒计时</h3>
+    <div class="form-field">
+      <label for="cdName">事件名称：</label>
+      <input type="text" id="cdName" placeholder="例如：高考 / 纪念日">
+    </div>
+    <div class="form-field">
+      <label for="cdDate">目标日期：</label>
+      <input type="date" id="cdDate">
+    </div>
+    <p class="form-error" id="cdError"></p>
+    <div class="actions">
+      <button class="btn btn-ghost" id="cdClear" type="button">清除</button>
+      <button class="btn btn-ghost" id="cdCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="cdOk" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    返回顶部
@@ -285,8 +449,9 @@ backToTop.addEventListener("click", () => {
 /* ============================================================
    更新公告弹窗逻辑
    ============================================================ */
-const CURRENT_VERSION = "1.0.4";
+const CURRENT_VERSION = "1.1.0";
 const UPDATE_NOTES = {
+  "1.1.0": ["新增聚合搜索框（Google / 百度 / Bing / B站 / 知乎 / GitHub）", "热门网站新增「自定义链接」，可自行增删常用网址", "首页新增时钟、日期、倒计时与天气卡片", "新增工具集页面（JSON / 时间戳 / Base64 / 颜色 / 密码 / 二维码）", "首页古诗每日轮换", "主题支持跟随系统（自动）"],
   "1.0.4": ["修复已知问题：主页黑屏、友情链接空白、主题按钮丢失、切换闪烁抖动", "双层波浪过渡动画优化并提速"],
   "1.0.3": ["新增主题切换过渡动画", "新增护眼模式", "首页文案与版本更新"],
   "1.0.2": ["完善一些已知问题"],
@@ -338,6 +503,173 @@ window.addEventListener("load", () => {
   if (seen === CURRENT_VERSION) return;
   setTimeout(() => openUpdateModal(), 600);
 });
+
+/* ============================================================
+   聚合搜索框
+   ============================================================ */
+const ENGINES = {
+  google:   { name: "Google", url: q => "https://www.google.com/search?q=" + encodeURIComponent(q) },
+  baidu:    { name: "百度",   url: q => "https://www.baidu.com/s?wd=" + encodeURIComponent(q) },
+  bing:     { name: "Bing",   url: q => "https://www.bing.com/search?q=" + encodeURIComponent(q) },
+  bilibili: { name: "B站",    url: q => "https://search.bilibili.com/all?keyword=" + encodeURIComponent(q) },
+  zhihu:    { name: "知乎",   url: q => "https://www.zhihu.com/search?type=content&q=" + encodeURIComponent(q) },
+  github:   { name: "GitHub", url: q => "https://github.com/search?q=" + encodeURIComponent(q) }
+};
+const SEARCH_KEY = "houdlin_search_engine";
+let currentEngine = localStorage.getItem(SEARCH_KEY) || "google";
+if (!ENGINES[currentEngine]) currentEngine = "google";
+
+function renderEngines() {
+  document.querySelectorAll(".search-engines .engine").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.engine === currentEngine);
+  });
+}
+function doSearch() {
+  const q = document.getElementById("searchInputHome").value.trim();
+  if (!q) { document.getElementById("searchInputHome").focus(); return; }
+  window.open(ENGINES[currentEngine].url(q), "_blank");
+}
+document.querySelectorAll(".search-engines .engine").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentEngine = btn.dataset.engine;
+    localStorage.setItem(SEARCH_KEY, currentEngine);
+    renderEngines();
+    document.getElementById("searchInputHome").focus();
+  });
+});
+document.getElementById("searchInputHome").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") doSearch();
+});
+document.getElementById("searchBtnHome").addEventListener("click", doSearch);
+renderEngines();
+
+/* ============================================================
+   时钟 / 日期 / 倒计时
+   ============================================================ */
+const CD_KEY = "houdlin_countdown";
+
+function loadCountdown() {
+  try {
+    const raw = localStorage.getItem(CD_KEY);
+    const cd = raw ? JSON.parse(raw) : null;
+    return (cd && cd.date) ? cd : null;
+  } catch (e) { return null; }
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById("widgetTime").textContent =
+    now.toLocaleTimeString("zh-CN", { hour12: false });
+  const week = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
+  document.getElementById("widgetDate").textContent =
+    now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日 星期" + week;
+
+  const cd = loadCountdown();
+  const el = document.getElementById("widgetCountdown");
+  if (!cd) { el.textContent = "＋ 设置倒计时"; return; }
+  const target = new Date(cd.date + "T00:00:00");
+  const diff = Math.ceil((target - now) / 86400000);
+  const name = cd.name || "目标";
+  if (diff > 0) el.textContent = "距「" + name + "」还有 " + diff + " 天";
+  else if (diff === 0) el.textContent = "今天就是「" + name + "」🎉";
+  else el.textContent = "「" + name + "」已过 " + Math.abs(diff) + " 天";
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+const cdModal = document.getElementById("countdownModal");
+document.getElementById("widgetCountdown").addEventListener("click", () => {
+  const cd = loadCountdown();
+  document.getElementById("cdName").value = cd ? cd.name : "";
+  document.getElementById("cdDate").value = cd ? cd.date : "";
+  document.getElementById("cdError").textContent = "";
+  cdModal.classList.add("show");
+});
+document.getElementById("cdCancel").addEventListener("click", () => cdModal.classList.remove("show"));
+document.getElementById("cdClear").addEventListener("click", () => {
+  localStorage.removeItem(CD_KEY);
+  cdModal.classList.remove("show");
+  updateClock();
+});
+document.getElementById("cdOk").addEventListener("click", () => {
+  const name = document.getElementById("cdName").value.trim();
+  const date = document.getElementById("cdDate").value;
+  const err = document.getElementById("cdError");
+  if (!date) { err.textContent = "请选择目标日期"; return; }
+  localStorage.setItem(CD_KEY, JSON.stringify({ name: name || "目标", date: date }));
+  cdModal.classList.remove("show");
+  updateClock();
+});
+cdModal.addEventListener("click", (e) => {
+  if (e.target === cdModal) cdModal.classList.remove("show");
+});
+
+/* ============================================================
+   天气（Open-Meteo，无需密钥）
+   ============================================================ */
+function weatherEmoji(code) {
+  if (code === 0) return "☀️";
+  if (code <= 2) return "🌤️";
+  if (code === 3) return "☁️";
+  if (code <= 48) return "🌫️";
+  if (code <= 57) return "🌦️";
+  if (code <= 67) return "🌧️";
+  if (code <= 77) return "🌨️";
+  if (code <= 82) return "🌦️";
+  if (code <= 86) return "🌨️";
+  return "⛈️";
+}
+function initWeather() {
+  const el = document.getElementById("widgetWeather");
+  if (!navigator.geolocation) { el.textContent = "🌡 定位不可用"; return; }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => fetchWeather(pos.coords.latitude, pos.coords.longitude),
+    () => { el.textContent = "🌡 未开启定位"; },
+    { timeout: 6000 }
+  );
+}
+async function fetchWeather(lat, lon) {
+  const el = document.getElementById("widgetWeather");
+  try {
+    const res = await fetch(
+      "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
+      "&longitude=" + lon +
+      "&current=temperature_2m,weather_code&timezone=auto"
+    );
+    if (!res.ok) throw new Error("http " + res.status);
+    const data = await res.json();
+    const cur = data.current;
+    el.textContent = weatherEmoji(cur.weather_code) + " " + Math.round(cur.temperature_2m) + "°C";
+  } catch (e) {
+    el.textContent = "🌡 天气获取失败";
+  }
+}
+initWeather();
+
+/* ============================================================
+   顶部古诗每日轮换
+   ============================================================ */
+const POEMS = [
+  { text: "忽如一夜春风来，千树万树梨花开", marks: ["春风", "梨花"] },
+  { text: "海内存知己，天涯若比邻", marks: ["知己", "比邻"] },
+  { text: "会当凌绝顶，一览众山小", marks: ["凌绝顶", "众山小"] },
+  { text: "长风破浪会有时，直挂云帆济沧海", marks: ["长风破浪", "济沧海"] },
+  { text: "沉舟侧畔千帆过，病树前头万木春", marks: ["千帆过", "万木春"] },
+  { text: "山重水复疑无路，柳暗花明又一村", marks: ["疑无路", "又一村"] },
+  { text: "大漠孤烟直，长河落日圆", marks: ["孤烟直", "落日圆"] },
+  { text: "落霞与孤鹜齐飞，秋水共长天一色", marks: ["孤鹜", "长天"] },
+  { text: "春风又绿江南岸，明月何时照我还", marks: ["江南岸", "照我还"] },
+  { text: "欲穷千里目，更上一层楼", marks: ["千里目", "一层楼"] },
+  { text: "天生我材必有用，千金散尽还复来", marks: ["必有用", "还复来"] },
+  { text: "不畏浮云遮望眼，自缘身在最高层", marks: ["遮望眼", "最高层"] }
+];
+(function renderPoem() {
+  const day = Math.floor(Date.now() / 86400000);
+  const poem = POEMS[day % POEMS.length];
+  let html = poem.text;
+  poem.marks.forEach(m => { html = html.replace(m, "<span>" + m + "</span>"); });
+  document.querySelector(".poem-bar .poem").innerHTML = html;
+})();
 
 /* ============================================================
    PWA Service Worker 注册
