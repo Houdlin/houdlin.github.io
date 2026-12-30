@@ -201,9 +201,10 @@ function showToast(msg) {
   showToast._t = setTimeout(() => t.classList.remove("show"), 2000);
 }
 
-/* 某公历日的农历短文案（用于格子）：初一/十五，节日名优先 */
+/* 某公历日的农历短文案（用于格子）：初一/十五，节日名优先。
+   m 为 0 基月份（JS Date 约定），调用 Lunar 时转 1 基。 */
 function dayLunarText(y, m, d) {
-  const l = Lunar.solarToLunar(y, m, d);
+  const l = Lunar.solarToLunar(y, m + 1, d);
   if (l.day === 1) return Lunar.monthName(l.month, l.leap);
   return Lunar.dayName(l.day);
 }
@@ -251,7 +252,7 @@ function renderGrid() {
 function dayCell(y, m, d, isOther) {
   const norm = normalize(y, m, d);
   const yy = norm.y, mm = norm.m, dd = norm.d;
-  const fests = Lunar.festivalsOf(yy, mm, dd);
+  const fests = Lunar.festivalsOf(yy, mm + 1, dd);
   const lunarText = fests.length ? fests[0] : dayLunarText(yy, mm, dd);
 
   const isToday = yy === (new Date().getFullYear()) && mm === (new Date().getMonth()) && dd === (new Date().getDate());
@@ -282,8 +283,8 @@ function renderDetail() {
     selectedDate = { y: now.getFullYear(), m: now.getMonth(), d: now.getDate() };
   }
   const { y, m, d } = selectedDate;
-  const l = Lunar.solarToLunar(y, m, d);
-  const fests = Lunar.festivalsOf(y, m, d);
+  const l = Lunar.solarToLunar(y, m + 1, d);
+  const fests = Lunar.festivalsOf(y, m + 1, d);
   const week = "星期" + weekDays[new Date(y, m, d).getDay()];
 
   const solarStr = y + "年" + (m + 1) + "月" + d + "日 " + week;
