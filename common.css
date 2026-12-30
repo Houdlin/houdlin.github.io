@@ -301,15 +301,15 @@ button { font-family: inherit; }
 
 /* 上升：浅色→深色 / 进入护眼，波浪从底部漫上 */
 .theme-overlay.rise { --wave-back: #1b2334; --wave-front: #0b0d12; }
-.theme-overlay.rise .wave-back  { animation: wave-up 1.4s cubic-bezier(.45, 0, .55, 1) forwards; }
-.theme-overlay.rise .wave-front { animation: wave-up 1.4s cubic-bezier(.45, 0, .55, 1) .12s forwards; }
+.theme-overlay.rise .wave-back  { animation: wave-up 0.8s cubic-bezier(.45, 0, .55, 1) forwards; }
+.theme-overlay.rise .wave-front { animation: wave-up 0.8s cubic-bezier(.45, 0, .55, 1) .08s forwards; }
 
 /* 下落：深色→浅色 / 退出护眼到浅色，波浪从顶部坠落 */
 .theme-overlay.fall { --wave-back: #ffffff; --wave-front: #f5f7fb; }
 .theme-overlay.fall .wave { top: auto; bottom: 100%; }
 .theme-overlay.fall .wave svg { transform: scaleY(-1); }
-.theme-overlay.fall .wave-back  { animation: wave-down 1.4s cubic-bezier(.45, 0, .55, 1) forwards; }
-.theme-overlay.fall .wave-front { animation: wave-down 1.4s cubic-bezier(.45, 0, .55, 1) .12s forwards; }
+.theme-overlay.fall .wave-back  { animation: wave-down 0.8s cubic-bezier(.45, 0, .55, 1) forwards; }
+.theme-overlay.fall .wave-front { animation: wave-down 0.8s cubic-bezier(.45, 0, .55, 1) .08s forwards; }
 
 /* 护眼配色 */
 .theme-overlay.rise.eye { --wave-back: #e0e7d0; --wave-front: #f0f4e8; }

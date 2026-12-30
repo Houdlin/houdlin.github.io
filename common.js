@@ -166,9 +166,9 @@
       overlay.classList.add(isRise ? 'rise' : 'fall');
       if (toTheme === 'eye-care') overlay.classList.add('eye');
 
-      const DURATION = 1400;   // 单层波动画时长 ms（与 CSS 一致）
-      const DELAY = 120;       // 前层波延迟 ms
-      const SWITCH_AT = 580;   // 波浪实心部分盖满屏幕时切换主题（早于波浪撤出）
+      const DURATION = 800;    // 单层波动画时长 ms（与 CSS 一致）
+      const DELAY = 80;        // 前层波延迟 ms
+      const SWITCH_AT = 340;   // 波浪实心部分盖满屏幕时切换主题（早于波浪撤出）
       const END_AT = DURATION + DELAY + 60;
 
       // 过渡期间暂停粒子画布，减少掉帧
@@ -199,6 +199,7 @@
   }
 
   function toggleTheme() {
+    if (isTransitioning) return; // 冷却间隔内忽略点击，保证每次切换都有动画
     if (isEyeCare()) {
       localStorage.setItem(EYE_KEY, 'false');
       const base = getBaseTheme();
@@ -212,6 +213,7 @@
   }
 
   function toggleEyeCare() {
+    if (isTransitioning) return; // 冷却间隔内忽略点击
     const active = isEyeCare();
     localStorage.setItem(EYE_KEY, String(!active));
     if (active) {

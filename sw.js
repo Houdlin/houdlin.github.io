@@ -2,7 +2,7 @@
    houdlin 站点 Service Worker
    优先联网获取最新页面，缓存静态资源兜底
    ============================================================ */
-const CACHE_NAME = "houdlin-v1.0.3";
+const CACHE_NAME = "houdlin-v1.0.4";
 const ASSETS = [
   "/",
   "/index.html",
