@@ -132,20 +132,27 @@
       const isRise = toTheme === 'dark' || toTheme === 'eye-care';
       overlay.classList.add(isRise ? 'rise' : 'fall');
       if (toTheme === 'eye-care') overlay.classList.add('eye');
+
+      // 两层波浪：后层较浅在前，前层主色带延迟
+      const WAVE_SVG =
+        '<svg viewBox="0 0 1440 900" preserveAspectRatio="none">' +
+        '<path d="M0,120 C160,40 320,200 480,120 C640,40 800,200 960,120 C1120,40 1280,200 1440,120 L1440,900 L0,900 Z"/>' +
+        '</svg>';
+      ['wave-back', 'wave-front'].forEach((cls) => {
+        const wave = document.createElement('div');
+        wave.className = 'wave ' + cls;
+        wave.innerHTML = WAVE_SVG;
+        overlay.appendChild(wave);
+      });
       document.body.appendChild(overlay);
 
-      const style = getComputedStyle(overlay);
-      const duration = parseFloat(style.animationDuration) * 1000 || 800;
-      const half = duration / 2;
+      const DURATION = 1150;   // 单层波动画时长 ms（与 CSS 一致）
+      const DELAY = 120;       // 前层波延迟 ms
+      const SWITCH_AT = 740;   // 前层波盖满屏幕后切换主题
+      const REMOVE_AT = DURATION + DELAY + 60;
 
-      setTimeout(() => {
-        applyThemeRaw(toTheme);
-      }, half);
-
-      setTimeout(() => {
-        overlay.remove();
-        resolve();
-      }, duration);
+      setTimeout(() => applyThemeRaw(toTheme), SWITCH_AT);
+      setTimeout(() => { overlay.remove(); resolve(); }, REMOVE_AT);
     });
   }
 

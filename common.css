@@ -275,38 +275,53 @@ button { font-family: inherit; }
   background: rgba(74, 139, 60, .1);
 }
 
-/* ===== 主题过渡动画 ===== */
+/* ===== 主题过渡动画（双层波浪） ===== */
 .theme-overlay {
   position: fixed;
-  left: 0; right: 0; top: 0;
-  height: 100vh;
+  inset: 0;
   pointer-events: none;
   z-index: 100;
-  opacity: 0;
+  overflow: hidden;
 }
-.theme-overlay.rise {
-  background: linear-gradient(180deg, #0b0d12 0%, #151b29 100%);
-  animation: theme-rise .8s cubic-bezier(.45, 0, .55, 1) forwards;
+.theme-overlay .wave {
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: 140vh;
+  will-change: transform;
 }
-.theme-overlay.fall {
-  background: linear-gradient(180deg, #ffffff 0%, #f5f7fb 100%);
-  animation: theme-fall .8s cubic-bezier(.45, 0, .55, 1) forwards;
+.theme-overlay .wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.theme-overlay.rise.eye {
-  background: linear-gradient(180deg, #f0f4e8 0%, #e8edd9 100%);
+.theme-overlay .wave-back path  { fill: var(--wave-back); }
+.theme-overlay .wave-front path { fill: var(--wave-front); }
+
+/* 上升：浅色→深色 / 进入护眼，波浪从底部漫上 */
+.theme-overlay.rise { --wave-back: #1b2334; --wave-front: #0b0d12; }
+.theme-overlay.rise .wave { top: 100%; }
+.theme-overlay.rise .wave-back  { animation: wave-up 1.15s cubic-bezier(.45, 0, .55, 1) forwards; }
+.theme-overlay.rise .wave-front { animation: wave-up 1.15s cubic-bezier(.45, 0, .55, 1) .12s forwards; }
+
+/* 下落：深色→浅色 / 退出护眼到浅色，波浪从顶部坠落 */
+.theme-overlay.fall { --wave-back: #ffffff; --wave-front: #f5f7fb; }
+.theme-overlay.fall .wave { top: auto; bottom: 100%; }
+.theme-overlay.fall .wave svg { transform: scaleY(-1); }
+.theme-overlay.fall .wave-back  { animation: wave-down 1.15s cubic-bezier(.45, 0, .55, 1) forwards; }
+.theme-overlay.fall .wave-front { animation: wave-down 1.15s cubic-bezier(.45, 0, .55, 1) .12s forwards; }
+
+/* 护眼配色 */
+.theme-overlay.rise.eye { --wave-back: #e0e7d0; --wave-front: #f0f4e8; }
+.theme-overlay.fall.eye { --wave-back: #f0f4e8; --wave-front: #e0e7d0; }
+
+@keyframes wave-up {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-260vh); }
 }
-.theme-overlay.fall.eye {
-  background: linear-gradient(180deg, #f6f8ef 0%, #f0f4e8 100%);
-}
-@keyframes theme-rise {
-  0% { opacity: 1; transform: translateY(100vh); }
-  50% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(0); }
-}
-@keyframes theme-fall {
-  0% { opacity: 1; transform: translateY(-100vh); }
-  50% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(0); }
+@keyframes wave-down {
+  from { transform: translateY(0); }
+  to   { transform: translateY(260vh); }
 }
 
 /* ===== 动画 ===== */
