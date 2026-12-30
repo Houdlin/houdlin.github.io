@@ -32,6 +32,11 @@
   }
 
   function draw() {
+    // 主题切换过渡期间暂停重绘，减少掉帧抖动
+    if (window.__houdlinThemeAnimating) {
+      requestAnimationFrame(draw);
+      return;
+    }
     ctx.clearRect(0, 0, width, height);
     const light = isLight();
 

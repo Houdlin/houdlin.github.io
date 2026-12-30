@@ -87,6 +87,7 @@
   const EYE_KEY = 'houdlin_eye-care';
   let isTransitioning = false;
   let appliedTheme = null;
+  let themeOverlay = null;
 
   function getBaseTheme() {
     return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
@@ -125,34 +126,63 @@
     btn.setAttribute('aria-label', isLight ? '切换深色模式' : '切换浅色模式');
   }
 
+  function ensureThemeOverlay() {
+    if (themeOverlay && themeOverlay.isConnected) return themeOverlay;
+    themeOverlay = document.createElement('div');
+    themeOverlay.className = 'theme-overlay';
+
+    function waveSVG(gradId) {
+      return '<svg viewBox="0 0 1440 2400" preserveAspectRatio="none">' +
+        '<defs>' +
+          '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="currentColor" stop-opacity="1"/>' +
+            '<stop offset="50%" stop-color="currentColor" stop-opacity="1"/>' +
+            '<stop offset="100%" stop-color="currentColor" stop-opacity="0"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<path fill="url(#' + gradId + ')" d="M0,120 C160,40 320,200 480,120 C640,40 800,200 960,120 C1120,40 1280,200 1440,120 L1440,2400 L0,2400 Z"/>' +
+      '</svg>';
+    }
+
+    ['wave-back', 'wave-front'].forEach((cls) => {
+      const wave = document.createElement('div');
+      wave.className = 'wave ' + cls;
+      wave.innerHTML = waveSVG(cls === 'wave-back' ? 'waveGradBack' : 'waveGradFront');
+      themeOverlay.appendChild(wave);
+    });
+    document.body.appendChild(themeOverlay);
+    return themeOverlay;
+  }
+
   function animateThemeTransition(toTheme) {
     return new Promise((resolve) => {
-      const overlay = document.createElement('div');
-      overlay.className = 'theme-overlay';
+      // 遮罩常驻复用，避免每次切换都重建 SVG 图层造成卡顿
+      const overlay = ensureThemeOverlay();
       const isRise = toTheme === 'dark' || toTheme === 'eye-care';
+
+      // 重置动画：先摘掉旧类并强制回流，再挂新类让动画重新触发
+      overlay.classList.remove('rise', 'fall', 'eye');
+      void overlay.offsetWidth;
       overlay.classList.add(isRise ? 'rise' : 'fall');
       if (toTheme === 'eye-care') overlay.classList.add('eye');
 
-      // 两层波浪：后层较浅在前，前层主色带延迟
-      const WAVE_SVG =
-        '<svg viewBox="0 0 1440 900" preserveAspectRatio="none">' +
-        '<path d="M0,120 C160,40 320,200 480,120 C640,40 800,200 960,120 C1120,40 1280,200 1440,120 L1440,900 L0,900 Z"/>' +
-        '</svg>';
-      ['wave-back', 'wave-front'].forEach((cls) => {
-        const wave = document.createElement('div');
-        wave.className = 'wave ' + cls;
-        wave.innerHTML = WAVE_SVG;
-        overlay.appendChild(wave);
-      });
-      document.body.appendChild(overlay);
-
-      const DURATION = 1150;   // 单层波动画时长 ms（与 CSS 一致）
+      const DURATION = 1400;   // 单层波动画时长 ms（与 CSS 一致）
       const DELAY = 120;       // 前层波延迟 ms
-      const SWITCH_AT = 740;   // 前层波盖满屏幕后切换主题
-      const REMOVE_AT = DURATION + DELAY + 60;
+      const SWITCH_AT = 580;   // 波浪实心部分盖满屏幕时切换主题（早于波浪撤出）
+      const END_AT = DURATION + DELAY + 60;
 
-      setTimeout(() => applyThemeRaw(toTheme), SWITCH_AT);
-      setTimeout(() => { overlay.remove(); resolve(); }, REMOVE_AT);
+      // 过渡期间暂停粒子画布，减少掉帧
+      window.__houdlinThemeAnimating = true;
+
+      setTimeout(() => {
+        if (appliedTheme !== toTheme) applyThemeRaw(toTheme);
+        // 切换完成即恢复粒子（此刻波浪仍盖满屏幕，粒子换色不可见）
+        window.__houdlinThemeAnimating = false;
+      }, SWITCH_AT);
+
+      setTimeout(() => {
+        resolve();
+      }, END_AT);
     });
   }
 
@@ -209,6 +239,7 @@
     const eyeCare = isEyeCare();
     applyThemeRaw(eyeCare ? 'eye-care' : savedTheme);
     injectEyeCareButton();
+    ensureThemeOverlay();
     document.querySelectorAll('.theme-toggle').forEach(btn => {
       btn.removeEventListener('click', toggleTheme);
       btn.addEventListener('click', toggleTheme);
