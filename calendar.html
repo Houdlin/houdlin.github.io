@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="houdlin 日历：公历与农历对照、节日、节气，支持月份切换，像手机日历一样查看每天。">
+<meta name="keywords" content="houdlin, 日历, 农历, 节日, 节气, 万年历">
+<meta name="author" content="houdlin">
+<title>日历 · houdlin</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📅%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="common.css">
+<script src="theme-init.js"></script>
+<script src="lunar.js"></script>
+<style>
+  .topbar-inner { max-width: 900px; }
+
+  .cal-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* 顶部：年月 + 切换 */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .cal-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cal-nav button {
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color .15s, color .15s, transform .15s;
+  }
+  .cal-nav button:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .cal-nav .cal-today-btn {
+    width: auto; padding: 0 14px; font-size: 14px; font-weight: 600;
+  }
+
+  /* 星期表头 */
+  .cal-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .cal-week span {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 6px 0;
+  }
+  .cal-week span.wk-end { color: var(--danger); }
+
+  /* 日期网格 */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .cal-day {
+    position: relative;
+    min-height: 88px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: border-color .15s, transform .12s, background .15s;
+  }
+  .cal-day:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .cal-day.other { opacity: .38; }
+  .cal-day .d-num {
+    font-size: 18px;
+    font-weight: 700;
+    width: 34px; height: 34px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    line-height: 1;
+  }
+  .cal-day.today .d-num {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(91, 140, 255, .35);
+  }
+  .cal-day .d-lunar {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .cal-day .d-fest {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 4px;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .cal-day.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  /* 选中日期详情 */
+  .cal-detail {
+    margin-top: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .cal-detail .d-solar { font-size: 24px; font-weight: 700; }
+  .cal-detail .d-lunar-full { font-size: 15px; color: var(--muted); margin-top: 8px; }
+  .cal-detail .d-fest-full { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cal-detail .d-fest-full .tag {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .cal-wrap { padding: 16px; }
+    .cal-day { min-height: 68px; padding: 6px 4px; }
+    .cal-day .d-num { font-size: 15px; width: 28px; height: 28px; }
+    .cal-day .d-lunar, .cal-day .d-fest { font-size: 10px; }
+    .cal-title { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">← 返回</a>
+    <span class="topbar-title">日历</span>
+  </div>
+</nav>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">🌙</button>
+<button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
+
+<div class="cal-wrap">
+  <div class="cal-head">
+    <div class="cal-title" id="calTitle">—</div>
+    <div class="cal-nav">
+      <button id="prevMonth" type="button" aria-label="上个月">‹</button>
+      <button id="nextMonth" type="button" aria-label="下个月">›</button>
+      <button class="cal-today-btn" id="todayBtn" type="button">今天</button>
+    </div>
+  </div>
+
+  <div class="cal-week" id="calWeek"></div>
+  <div class="cal-grid" id="calGrid"></div>
+
+  <div class="cal-detail" id="calDetail"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   日历页（公历 + 农历 + 节日 + 节气）
+   ============================================================ */
+let viewYear, viewMonth;      // viewMonth: 0-11
+let selectedDate = null;      // { y, m, d }
+
+const weekDays = ["日", "一", "二", "三", "四", "五", "六"];
+
+function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+/* 某公历日的农历短文案（用于格子）：初一/十五，节日名优先 */
+function dayLunarText(y, m, d) {
+  const l = Lunar.solarToLunar(y, m, d);
+  if (l.day === 1) return Lunar.monthName(l.month, l.leap);
+  return Lunar.dayName(l.day);
+}
+
+/* 渲染星期表头 */
+function renderWeek() {
+  const el = document.getElementById("calWeek");
+  el.innerHTML = weekDays.map((w, i) =>
+    '<span class="' + (i === 0 || i === 6 ? "wk-end" : "") + '">' + w + "</span>"
+  ).join("");
+}
+
+/* 渲染某月网格 */
+function renderGrid() {
+  const title = document.getElementById("calTitle");
+  title.textContent = viewYear + " 年 " + (viewMonth + 1) + " 月";
+
+  const grid = document.getElementById("calGrid");
+  const now = new Date();
+  const todayY = now.getFullYear(), todayM = now.getMonth(), todayD = now.getDate();
+
+  const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+
+  let html = "";
+  // 上月补齐
+  for (let i = firstWeekday - 1; i >= 0; i--) {
+    html += dayCell(viewYear, viewMonth - 1, daysInPrev - i, true);
+  }
+  // 本月
+  for (let d = 1; d <= daysInMonth; d++) {
+    html += dayCell(viewYear, viewMonth, d, false);
+  }
+  // 下月补齐（凑满整周）
+  let total = firstWeekday + daysInMonth;
+  let trailing = (7 - total % 7) % 7;
+  for (let d = 1; d <= trailing; d++) {
+    html += dayCell(viewYear, viewMonth + 1, d, true);
+  }
+  grid.innerHTML = html;
+}
+
+/* 单个日期格子的 HTML */
+function dayCell(y, m, d, isOther) {
+  const norm = normalize(y, m, d);
+  const yy = norm.y, mm = norm.m, dd = norm.d;
+  const fests = Lunar.festivalsOf(yy, mm, dd);
+  const lunarText = fests.length ? fests[0] : dayLunarText(yy, mm, dd);
+
+  const isToday = yy === (new Date().getFullYear()) && mm === (new Date().getMonth()) && dd === (new Date().getDate());
+  const isSel = selectedDate && selectedDate.y === yy && selectedDate.m === mm && selectedDate.d === dd;
+
+  let cls = "cal-day";
+  if (isOther) cls += " other";
+  if (isToday) cls += " today";
+  if (isSel) cls += " selected";
+
+  return '<div class="' + cls + '" data-y="' + yy + '" data-m="' + mm + '" data-d="' + dd + '">' +
+    '<span class="d-num">' + dd + "</span>" +
+    '<span class="d-lunar">' + lunarText + "</span>" +
+    (fests.length ? '<span class="d-fest">' + fests.join(" · ") + "</span>" : "") +
+    "</div>";
+}
+
+function normalize(y, m, d) {
+  const date = new Date(y, m, d);
+  return { y: date.getFullYear(), m: date.getMonth(), d: date.getDate() };
+}
+
+/* 渲染选中日期详情 */
+function renderDetail() {
+  const el = document.getElementById("calDetail");
+  if (!selectedDate) {
+    const now = new Date();
+    selectedDate = { y: now.getFullYear(), m: now.getMonth(), d: now.getDate() };
+  }
+  const { y, m, d } = selectedDate;
+  const l = Lunar.solarToLunar(y, m, d);
+  const fests = Lunar.festivalsOf(y, m, d);
+  const week = "星期" + weekDays[new Date(y, m, d).getDay()];
+
+  const solarStr = y + "年" + (m + 1) + "月" + d + "日 " + week;
+  const lunarStr = "农历 " + Lunar.ganzhiYear(l.year) + "年（" + Lunar.zodiac(l.year) + "年）" +
+    " · " + Lunar.monthName(l.month, l.leap) + Lunar.dayName(l.day);
+  const festHtml = fests.length
+    ? '<div class="d-fest-full">' + fests.map(f => '<span class="tag">' + f + "</span>").join("") + "</div>"
+    : "";
+
+  el.innerHTML =
+    '<div class="d-solar">' + solarStr + "</div>" +
+    '<div class="d-lunar-full">' + lunarStr + "</div>" + festHtml;
+}
+
+/* 切换月份并重置选中 */
+function changeMonth(delta) {
+  viewMonth += delta;
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  else if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  selectedDate = null;
+  renderGrid();
+  renderDetail();
+}
+
+/* 回到今天 */
+function gotoToday() {
+  const now = new Date();
+  viewYear = now.getFullYear();
+  viewMonth = now.getMonth();
+  selectedDate = { y: viewYear, m: viewMonth, d: now.getDate() };
+  renderGrid();
+  renderDetail();
+}
+
+/* 事件绑定 */
+document.getElementById("prevMonth").addEventListener("click", () => changeMonth(-1));
+document.getElementById("nextMonth").addEventListener("click", () => changeMonth(1));
+document.getElementById("todayBtn").addEventListener("click", gotoToday);
+
+document.getElementById("calGrid").addEventListener("click", (e) => {
+  const cell = e.target.closest(".cal-day");
+  if (!cell) return;
+  selectedDate = {
+    y: parseInt(cell.dataset.y, 10),
+    m: parseInt(cell.dataset.m, 10),
+    d: parseInt(cell.dataset.d, 10)
+  };
+  // 若点了相邻月日期，则切换视图到该月
+  if (selectedDate.m !== viewMonth) {
+    viewMonth = selectedDate.m;
+    if (selectedDate.y !== viewYear) viewYear = selectedDate.y;
+  }
+  renderGrid();
+  renderDetail();
+});
+
+const backToTop = document.getElementById("backToTop");
+window.addEventListener("scroll", () => {
+  backToTop.classList.toggle("show", window.scrollY > 200);
+});
+backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* 初始化 */
+(function init() {
+  const now = new Date();
+  viewYear = now.getFullYear();
+  viewMonth = now.getMonth();
+  renderWeek();
+  renderGrid();
+  renderDetail();
+})();
+</script>
+
+<script src="bg-particles.js"></script>
+<script src="common.js"></script>
+</body>
+</html>
