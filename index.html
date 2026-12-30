@@ -14,6 +14,7 @@
 <style>
   /* ===== 顶部古诗 ===== */
   .poem-bar {
+    position: relative;
     text-align: center;
     padding: 22px 24px 10px;
     border-bottom: 1px solid var(--border);
@@ -26,6 +27,24 @@
     color: var(--text);
   }
   .poem-bar .poem span { color: var(--accent); }
+  .poem-bar .poem-refresh {
+    position: absolute;
+    right: 112px;
+    top: 50%;
+    margin-top: -15px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    line-height: 1;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: transform .4s ease, color .15s, border-color .15s;
+  }
+  .poem-bar .poem-refresh:hover { color: var(--accent); border-color: var(--accent); }
+  .poem-bar .poem-refresh:active { transform: rotate(180deg); }
 
   /* ===== Hero ===== */
   .hero {
@@ -101,6 +120,21 @@
     box-shadow: 0 14px 32px rgba(91, 140, 255, .12);
   }
   .feature-link:hover strong { color: var(--accent); }
+
+  /* ===== 实时天气卡片 ===== */
+  .feature-weather {
+    display: block;
+    font-size: 26px; font-weight: 700; color: var(--text);
+    margin-top: 6px; line-height: 1.3;
+  }
+  .feature-weather .w-desc {
+    font-size: 13px; font-weight: 400; color: var(--muted);
+  }
+
+  /* ===== 节日祝福弹窗 ===== */
+  .festival-modal { text-align: center; }
+  .festival-emoji { font-size: 52px; margin-bottom: 6px; }
+  .festival-msg { color: var(--muted); margin: 6px 0 2px; }
 
   /* ===== 页脚 ===== */
   footer {
@@ -261,6 +295,7 @@
 <!-- ===== 顶部古诗 ===== -->
 <div class="poem-bar">
   <div class="poem">忽如一夜<span>春风</span>来，千树万树<span>梨花</span>开</div>
+  <button class="poem-refresh" id="poemRefresh" type="button" title="换一首" aria-label="换一首古诗">🔄</button>
 </div>
 
 <!-- ===== Hero ===== -->
@@ -301,7 +336,7 @@
   <div class="container">
     <div class="section-head">
       <h2>功能区</h2>
-      <p>已上线四大功能，后续持续补充</p>
+      <p>已上线五大功能，后续持续补充</p>
     </div>
     <div class="placeholder-grid">
 
@@ -327,6 +362,12 @@
       <a class="placeholder-card feature-link tilt reveal" style="--anim-delay:.2s;" href="tools.html">
         <strong>工具集</strong>
         JSON / 时间戳 / Base64 / 颜色 / 密码 / 二维码
+      </a>
+
+      <!-- 功能五：实时天气 -->
+      <a class="placeholder-card feature-link tilt reveal" style="--anim-delay:.25s;" href="weather.html">
+        <strong>实时天气</strong>
+        <span class="feature-weather" id="featureWeather">🌡 定位中…</span>
       </a>
     </div>
   </div>
@@ -373,9 +414,9 @@
     <div class="footer-col">
       <h3>更新历史</h3>
       <ul id="changelog">
-        <li><span class="ver">v1.1.0</span>新增聚合搜索、自定义链接、时钟天气倒计时、工具集页面、古诗轮换、跟随系统主题</li>
-        <li><span class="ver">v1.0.4</span>修复已知问题（主页黑屏 / 友链空白 / 主题按钮 / 切换闪烁），波浪动画提速</li>
-        <li><span class="ver">v1.0.3</span>新增主题切换过渡动画 / 新增护眼模式 / 首页文案与版本更新</li>
+        <li><span class="ver">v1.1.3</span>天气页新增当前位置定位、城市收藏与左侧状态栏 / 首页古诗新增刷新按钮</li>
+        <li><span class="ver">v1.1.2</span>新增独立天气页（当前天气 / 24 小时 / 7 天预报 / 城市搜索）</li>
+        <li><span class="ver">v1.1.1</span>功能区新增实时天气卡片 / 新增节日自动祝福（春节、除夕、圣诞、元旦等）</li>
       </ul>
     </div>
   </div>
@@ -430,6 +471,18 @@
   </div>
 </div>
 
+<!-- ===== 节日祝福弹窗 ===== -->
+<div class="modal-mask" id="festivalModal">
+  <div class="modal festival-modal">
+    <div class="festival-emoji" id="festivalEmoji">🎉</div>
+    <h3 id="festivalTitle">节日快乐</h3>
+    <p class="festival-msg" id="festivalMsg">祝你节日快乐！</p>
+    <div class="actions">
+      <button class="btn btn-primary" id="festivalClose">同乐 🎉</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    返回顶部
@@ -449,8 +502,11 @@ backToTop.addEventListener("click", () => {
 /* ============================================================
    更新公告弹窗逻辑
    ============================================================ */
-const CURRENT_VERSION = "1.1.0";
+const CURRENT_VERSION = "1.1.3";
 const UPDATE_NOTES = {
+  "1.1.3": ["天气页新增当前位置定位、城市收藏与左侧状态栏", "首页古诗新增刷新按钮，可手动换一首"],
+  "1.1.2": ["新增独立天气页：当前天气、24 小时预报、7 天天气预报", "天气页支持城市搜索与定位"],
+  "1.1.1": ["功能区新增实时天气卡片，点击可刷新", "新增节日自动祝福（春节 / 除夕 / 圣诞 / 元旦等）"],
   "1.1.0": ["新增聚合搜索框（Google / 百度 / Bing / B站 / 知乎 / GitHub）", "热门网站新增「自定义链接」，可自行增删常用网址", "首页新增时钟、日期、倒计时与天气卡片", "新增工具集页面（JSON / 时间戳 / Base64 / 颜色 / 密码 / 二维码）", "首页古诗每日轮换", "主题支持跟随系统（自动）"],
   "1.0.4": ["修复已知问题：主页黑屏、友情链接空白、主题按钮丢失、切换闪烁抖动", "双层波浪过渡动画优化并提速"],
   "1.0.3": ["新增主题切换过渡动画", "新增护眼模式", "首页文案与版本更新"],
@@ -497,11 +553,12 @@ modalMask.addEventListener("click", (e) => {
 });
 
 window.addEventListener("load", () => {
+  const hasFestival = checkFestival();
   const dismissedForever = localStorage.getItem("houdlin_dismissed_forever");
   const seen = localStorage.getItem("houdlin_seen_version");
   if (dismissedForever) return;
   if (seen === CURRENT_VERSION) return;
-  setTimeout(() => openUpdateModal(), 600);
+  setTimeout(() => openUpdateModal(), hasFestival ? 1600 : 600);
 });
 
 /* ============================================================
@@ -619,17 +676,45 @@ function weatherEmoji(code) {
   if (code <= 86) return "🌨️";
   return "⛈️";
 }
+function weatherDesc(code) {
+  if (code === 0) return "晴";
+  if (code <= 2) return "多云";
+  if (code === 3) return "阴";
+  if (code <= 48) return "雾";
+  if (code <= 57) return "毛毛雨";
+  if (code <= 67) return "雨";
+  if (code <= 77) return "雪";
+  if (code <= 82) return "阵雨";
+  if (code <= 86) return "阵雪";
+  return "雷雨";
+}
+function renderWeather(code, temp) {
+  const emoji = weatherEmoji(code);
+  const desc = weatherDesc(code);
+  const t = Math.round(temp) + "°C";
+  const widget = document.getElementById("widgetWeather");
+  const card = document.getElementById("featureWeather");
+  if (widget) widget.textContent = emoji + " " + t;
+  if (card) card.innerHTML = emoji + " " + t + ' <span class="w-desc">' + desc + "</span>";
+}
 function initWeather() {
-  const el = document.getElementById("widgetWeather");
-  if (!navigator.geolocation) { el.textContent = "🌡 定位不可用"; return; }
+  if (!navigator.geolocation) {
+    renderWeatherFail("定位不可用");
+    return;
+  }
   navigator.geolocation.getCurrentPosition(
     (pos) => fetchWeather(pos.coords.latitude, pos.coords.longitude),
-    () => { el.textContent = "🌡 未开启定位"; },
+    () => renderWeatherFail("未开启定位"),
     { timeout: 6000 }
   );
 }
+function renderWeatherFail(reason) {
+  const widget = document.getElementById("widgetWeather");
+  const card = document.getElementById("featureWeather");
+  if (widget) widget.textContent = "🌡 " + reason;
+  if (card) card.textContent = "🌡 " + reason;
+}
 async function fetchWeather(lat, lon) {
-  const el = document.getElementById("widgetWeather");
   try {
     const res = await fetch(
       "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
@@ -638,13 +723,66 @@ async function fetchWeather(lat, lon) {
     );
     if (!res.ok) throw new Error("http " + res.status);
     const data = await res.json();
-    const cur = data.current;
-    el.textContent = weatherEmoji(cur.weather_code) + " " + Math.round(cur.temperature_2m) + "°C";
+    renderWeather(data.current.weather_code, data.current.temperature_2m);
   } catch (e) {
-    el.textContent = "🌡 天气获取失败";
+    renderWeatherFail("天气获取失败");
   }
 }
 initWeather();
+
+/* ============================================================
+   节日自动祝福（公历 + 农历硬编码）
+   ============================================================ */
+const FESTIVALS = [
+  { name: "元旦",   emoji: "🎉", month: 1,  day: 1,  msg: "元旦快乐！新的一年，万事胜意，心想事成！" },
+  { name: "情人节", emoji: "💝", month: 2,  day: 14, msg: "情人节快乐！愿你所爱之人，也恰好深爱着你。" },
+  { name: "妇女节", emoji: "🌹", month: 3,  day: 8,  msg: "妇女节快乐！致敬每一位了不起的她。" },
+  { name: "劳动节", emoji: "💪", month: 5,  day: 1,  msg: "劳动节快乐！致敬每一位辛勤付出的劳动者。" },
+  { name: "儿童节", emoji: "🧸", month: 6,  day: 1,  msg: "儿童节快乐！愿你永葆童心，快乐常在。" },
+  { name: "国庆节", emoji: "🇨🇳", month: 10, day: 1,  msg: "国庆节快乐！祝福伟大的祖国繁荣昌盛！" },
+  { name: "平安夜", emoji: "🍎", month: 12, day: 24, msg: "平安夜快乐！愿你一生平安，幸福安康。" },
+  { name: "圣诞节", emoji: "🎄", month: 12, day: 25, msg: "圣诞快乐！愿温暖与美好常伴你左右。" }
+];
+/* 农历节日：除夕 / 春节（正月初一），日期按年份硬编码 */
+const LUNAR_FESTIVALS = [
+  { name: "除夕", emoji: "🧧", msg: "除夕快乐！阖家团圆，辞旧迎新，万事如意！",
+    dates: { "2024": "02-09", "2025": "01-28", "2026": "02-16", "2027": "02-05", "2028": "01-25", "2029": "02-12", "2030": "02-02", "2031": "01-22", "2032": "02-10", "2033": "01-30", "2034": "02-18", "2035": "02-07" } },
+  { name: "春节", emoji: "🧨", msg: "新春快乐！愿你新的一年红红火火、福气满满！",
+    dates: { "2024": "02-10", "2025": "01-29", "2026": "02-17", "2027": "02-06", "2028": "01-26", "2029": "02-13", "2030": "02-03", "2031": "01-23", "2032": "02-11", "2033": "01-31", "2034": "02-19", "2035": "02-08" } }
+];
+
+function checkFestival() {
+  const now = new Date();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const todayKey = now.getFullYear() + "-" + mm + "-" + dd;
+  if (localStorage.getItem("houdlin_festival_seen") === todayKey) return false;
+
+  let hit = null;
+  for (const f of FESTIVALS) {
+    if (now.getMonth() + 1 === f.month && now.getDate() === f.day) { hit = f; break; }
+  }
+  if (!hit) {
+    const short = mm + "-" + dd;
+    for (const f of LUNAR_FESTIVALS) {
+      if (f.dates[now.getFullYear()] === short) { hit = f; break; }
+    }
+  }
+  if (!hit) return false;
+
+  localStorage.setItem("houdlin_festival_seen", todayKey);
+  document.getElementById("festivalEmoji").textContent = hit.emoji;
+  document.getElementById("festivalTitle").textContent = hit.name;
+  document.getElementById("festivalMsg").textContent = hit.msg;
+  document.getElementById("festivalModal").classList.add("show");
+  return true;
+}
+
+const festivalModal = document.getElementById("festivalModal");
+document.getElementById("festivalClose").addEventListener("click", () => festivalModal.classList.remove("show"));
+festivalModal.addEventListener("click", (e) => {
+  if (e.target === festivalModal) festivalModal.classList.remove("show");
+});
 
 /* ============================================================
    顶部古诗每日轮换
@@ -663,13 +801,26 @@ const POEMS = [
   { text: "天生我材必有用，千金散尽还复来", marks: ["必有用", "还复来"] },
   { text: "不畏浮云遮望眼，自缘身在最高层", marks: ["遮望眼", "最高层"] }
 ];
-(function renderPoem() {
-  const day = Math.floor(Date.now() / 86400000);
-  const poem = POEMS[day % POEMS.length];
+let poemIndex = Math.floor(Date.now() / 86400000) % POEMS.length;
+function renderPoem() {
+  const poem = POEMS[poemIndex];
   let html = poem.text;
   poem.marks.forEach(m => { html = html.replace(m, "<span>" + m + "</span>"); });
   document.querySelector(".poem-bar .poem").innerHTML = html;
-})();
+}
+function nextPoem() {
+  let next;
+  do { next = Math.floor(Math.random() * POEMS.length); } while (next === poemIndex && POEMS.length > 1);
+  poemIndex = next;
+  renderPoem();
+}
+renderPoem();
+document.getElementById("poemRefresh").addEventListener("click", () => {
+  nextPoem();
+  const btn = document.getElementById("poemRefresh");
+  btn.style.transform = "rotate(360deg)";
+  setTimeout(() => { btn.style.transform = ""; }, 400);
+});
 
 /* ============================================================
    PWA Service Worker 注册

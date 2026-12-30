@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="houdlin 实时天气：当前天气、24 小时预报与 7 天天气预报，支持城市搜索、当前位置定位与城市收藏。">
+<meta name="keywords" content="houdlin, 天气, 天气预报, 实时天气, 气温, 城市收藏">
+<meta name="author" content="houdlin">
+<title>天气 · houdlin</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌤️%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="common.css">
+<script src="theme-init.js"></script>
+<style>
+  .topbar-inner { max-width: 1200px; }
+
+  /* 两栏布局：左侧状态栏 + 右侧天气主区 */
+  .weather-layout {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .weather-sidebar {
+    width: 264px;
+    flex: 0 0 264px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 76px;
+  }
+  .weather-main { flex: 1; min-width: 0; }
+
+  /* 侧栏卡片 */
+  .side-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .side-card-title { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .side-loc { cursor: pointer; transition: border-color .15s; }
+  .side-loc:hover { border-color: var(--accent); }
+  .side-loc-name { font-size: 20px; font-weight: 700; }
+  .side-loc-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .fav-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .fav-empty { font-size: 13px; color: var(--muted); padding: 8px 0; text-align: center; }
+  .fav-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-soft);
+    transition: border-color .15s, background .15s;
+  }
+  .fav-item:hover { border-color: var(--accent); }
+  .fav-item.active { border-color: var(--accent); background: rgba(91,140,255,.10); }
+  .fav-item .fav-name {
+    flex: 1; min-width: 0; font-size: 14px; font-weight: 600; cursor: pointer;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .fav-item .fav-del {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 16px; cursor: pointer; width: 22px; height: 22px; line-height: 1;
+    border-radius: 4px; transition: color .15s, background .15s;
+  }
+  .fav-item .fav-del:hover { color: #e5484d; background: rgba(229,72,77,.12); }
+  .fav-add { width: 100%; font-size: 13px; padding: 9px; }
+  .fav-add.faved { opacity: .75; }
+
+  /* 城市搜索 */
+  .search-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 11px 14px;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+  .search-results {
+    margin: -4px 0 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: none;
+  }
+  .search-results.show { display: block; }
+  .search-result {
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .search-result:last-child { border-bottom: none; }
+  .search-result:hover { background: var(--bg-soft); }
+  .search-result .r-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* 当前天气 */
+  .now-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .now-city {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .now-updated { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .now-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 14px 0 6px;
+  }
+  .now-emoji { font-size: 56px; line-height: 1; }
+  .now-temp { font-size: 64px; font-weight: 700; letter-spacing: -.02em; }
+  .now-desc { font-size: 16px; color: var(--muted); }
+  .now-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .meta-item {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+  }
+  .meta-item .k { font-size: 12px; color: var(--muted); }
+  .meta-item .v { font-size: 16px; font-weight: 700; margin-top: 3px; }
+
+  /* 区块标题 */
+  .sec-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 24px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* 24 小时预报 */
+  .hourly-list {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+  .hourly-item {
+    flex: 0 0 auto;
+    min-width: 64px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .hourly-item .h { font-size: 12px; color: var(--muted); }
+  .hourly-item .e { font-size: 26px; margin: 8px 0; }
+  .hourly-item .t { font-size: 15px; font-weight: 700; }
+  .hourly-item .p { font-size: 11px; color: #4aa3ff; margin-top: 4px; }
+
+  /* 7 天预报 */
+  .daily-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .daily-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .daily-item .d {
+    min-width: 88px;
+  }
+  .daily-item .d .w { font-size: 14px; font-weight: 700; }
+  .daily-item .d .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .daily-item .e { font-size: 28px; }
+  .daily-item .desc { flex: 1; font-size: 14px; color: var(--muted); }
+  .daily-item .rain { font-size: 12px; color: #4aa3ff; margin-right: 12px; }
+  .daily-item .range { text-align: right; font-weight: 700; font-size: 15px; }
+  .daily-item .range .lo { color: var(--muted); font-weight: 600; }
+
+  .weather-loading {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 0;
+    font-size: 14px;
+  }
+
+  @media (max-width: 860px) {
+    .weather-layout { flex-direction: column; padding: 16px; }
+    .weather-sidebar { width: 100%; flex: none; position: static; flex-direction: column; }
+    .weather-main { width: 100%; }
+  }
+  @media (max-width: 768px) {
+    .now-meta { grid-template-columns: repeat(2, 1fr); }
+    .daily-item .desc { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">← 返回</a>
+    <span class="topbar-title">天气</span>
+  </div>
+</nav>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">🌙</button>
+<button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
+
+<div class="weather-layout">
+  <!-- ===== 左侧状态栏 ===== -->
+  <aside class="weather-sidebar">
+    <div class="side-card side-loc" id="sideLoc" role="button" tabindex="0" title="点击查看当前位置天气">
+      <div class="side-card-title">📍 当前位置</div>
+      <div class="side-loc-name" id="sideLocName">定位中…</div>
+      <div class="side-loc-sub" id="sideLocSub"></div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-card-title">⭐ 收藏城市</div>
+      <div class="fav-list" id="favList"></div>
+      <button class="btn btn-primary fav-add" id="favAddBtn" type="button" disabled>☆ 收藏当前城市</button>
+    </div>
+  </aside>
+
+  <!-- ===== 右侧天气主区 ===== -->
+  <div class="weather-main">
+    <div class="search-row">
+      <input class="search-input" id="cityInput" placeholder="搜索城市，如「北京」「上海」…" autocomplete="off">
+      <button class="btn btn-primary" id="searchBtn" type="button">搜索</button>
+      <button class="btn btn-ghost" id="locateBtn" type="button" title="定位到当前位置">📍</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+
+    <div class="now-card" id="nowCard" style="display:none;">
+      <div class="now-city"><span id="nowCity">—</span><span id="nowCountry" style="font-size:12px;font-weight:400;color:var(--muted);"></span></div>
+      <div class="now-updated" id="nowUpdated"></div>
+      <div class="now-main">
+        <span class="now-emoji" id="nowEmoji">—</span>
+        <span class="now-temp" id="nowTemp">--°</span>
+      </div>
+      <div class="now-desc" id="nowDesc">—</div>
+      <div class="now-meta">
+        <div class="meta-item"><div class="k">体感温度</div><div class="v" id="metaFeels">--°</div></div>
+        <div class="meta-item"><div class="k">湿度</div><div class="v" id="metaHumidity">--%</div></div>
+        <div class="meta-item"><div class="k">风速</div><div class="v" id="metaWind">--</div></div>
+        <div class="meta-item"><div class="k">风向</div><div class="v" id="metaWindDir">--</div></div>
+        <div class="meta-item"><div class="k">气压</div><div class="v" id="metaPressure">-- hPa</div></div>
+        <div class="meta-item"><div class="k">降水</div><div class="v" id="metaPrecip">-- mm</div></div>
+      </div>
+    </div>
+
+    <div id="loading" class="weather-loading">正在获取天气…</div>
+
+    <h3 class="sec-title" id="hourlyTitle" style="display:none;">⏱️ 未来 24 小时</h3>
+    <div class="hourly-list" id="hourlyList"></div>
+
+    <h3 class="sec-title" id="dailyTitle" style="display:none;">📅 未来 7 天</h3>
+    <div class="daily-list" id="dailyList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   天气页（Open-Meteo，无需密钥）
+   数据来源：api.open-meteo.com / geocoding-api.open-meteo.com
+   逆地理编码：api.bigdatacloud.net（坐标 → 城市名，无需密钥）
+   ============================================================ */
+const WEATHER_KEY = "houdlin_weather_city";
+const FAV_KEY = "houdlin_weather_favs";
+const DEFAULT_CITY = { name: "北京", country: "中国", lat: 39.9042, lon: 116.4074 };
+let currentCity = null;
+let locInfo = null; // 当前位置（地理定位 + 逆地理编码结果）
+
+function weatherEmoji(code) {
+  if (code === 0) return "☀️";
+  if (code <= 2) return "🌤️";
+  if (code === 3) return "☁️";
+  if (code <= 48) return "🌫️";
+  if (code <= 57) return "🌦️";
+  if (code <= 67) return "🌧️";
+  if (code <= 77) return "🌨️";
+  if (code <= 82) return "🌦️";
+  if (code <= 86) return "🌨️";
+  return "⛈️";
+}
+function weatherDesc(code) {
+  if (code === 0) return "晴";
+  if (code <= 2) return "晴间多云";
+  if (code === 3) return "阴";
+  if (code <= 48) return "雾";
+  if (code <= 57) return "毛毛雨";
+  if (code <= 67) return "雨";
+  if (code <= 77) return "雪";
+  if (code <= 82) return "阵雨";
+  if (code <= 86) return "阵雪";
+  return "雷雨";
+}
+function windDir(deg) {
+  const dirs = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
+  return dirs[Math.round(deg / 45) % 8] + "风";
+}
+function pad2(n) { return String(n).padStart(2, "0"); }
+function dayLabel(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  const week = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  return { w: week[d.getDay()], s: pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) };
+}
+
+/* ---- Toast ---- */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---- 收藏城市 ---- */
+function getFavs() {
+  try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; }
+  catch (e) { return []; }
+}
+function saveFavs(list) { localStorage.setItem(FAV_KEY, JSON.stringify(list)); }
+function favKey(city) { return Math.round(city.lat * 100) + "," + Math.round(city.lon * 100); }
+function isFav(city) {
+  if (!city) return false;
+  const k = favKey(city);
+  return getFavs().some(f => favKey(f) === k);
+}
+function renderFavs() {
+  const list = document.getElementById("favList");
+  const favs = getFavs();
+  list.innerHTML = "";
+  if (!favs.length) {
+    list.innerHTML = '<div class="fav-empty">暂无收藏，搜索城市后点击下方按钮添加</div>';
+  } else {
+    const curKey = currentCity ? favKey(currentCity) : "";
+    favs.forEach(c => {
+      const item = document.createElement("div");
+      item.className = "fav-item" + (favKey(c) === curKey ? " active" : "");
+      const name = document.createElement("div");
+      name.className = "fav-name";
+      name.textContent = c.name;
+      name.title = "查看天气";
+      name.addEventListener("click", () => loadCity(c));
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "fav-del";
+      del.textContent = "×";
+      del.title = "取消收藏";
+      del.addEventListener("click", (e) => { e.stopPropagation(); removeFav(c); });
+      item.appendChild(name);
+      item.appendChild(del);
+      list.appendChild(item);
+    });
+  }
+  updateFavBtn();
+}
+function addFav(city) {
+  if (!city) return;
+  if (isFav(city)) { showToast("该城市已在收藏中"); return; }
+  const favs = getFavs();
+  favs.push({ name: city.name, country: city.country || "", lat: city.lat, lon: city.lon });
+  saveFavs(favs);
+  renderFavs();
+  showToast("已收藏 " + city.name);
+}
+function removeFav(city) {
+  const k = favKey(city);
+  saveFavs(getFavs().filter(f => favKey(f) !== k));
+  renderFavs();
+  showToast("已取消收藏");
+}
+function updateFavBtn() {
+  const btn = document.getElementById("favAddBtn");
+  if (!currentCity) { btn.disabled = true; btn.classList.remove("faved"); btn.textContent = "☆ 收藏当前城市"; return; }
+  btn.disabled = false;
+  const faved = isFav(currentCity);
+  btn.textContent = faved ? "★ 已收藏" : "☆ 收藏当前城市";
+  btn.classList.toggle("faved", faved);
+}
+
+/* ---- 当前位置（逆地理编码）---- */
+function renderLocation() {
+  const nameEl = document.getElementById("sideLocName");
+  const subEl = document.getElementById("sideLocSub");
+  if (locInfo) {
+    nameEl.textContent = locInfo.name;
+    subEl.textContent = (locInfo.country ? locInfo.country + " · " : "") + "点击查看天气";
+  } else {
+    nameEl.textContent = "定位中…";
+    subEl.textContent = "";
+  }
+}
+function renderLocationFail() {
+  const nameEl = document.getElementById("sideLocName");
+  const subEl = document.getElementById("sideLocSub");
+  if (!locInfo) {
+    nameEl.textContent = "定位失败";
+    subEl.textContent = "可手动搜索城市";
+  }
+}
+async function reverseGeocode(lat, lon) {
+  try {
+    const res = await fetch(
+      "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat +
+      "&longitude=" + lon + "&localityLanguage=zh"
+    );
+    if (!res.ok) return null;
+    const d = await res.json();
+    return {
+      name: d.city || d.locality || d.principalSubdivision || "当前位置",
+      country: d.countryName || ""
+    };
+  } catch (e) { return null; }
+}
+function geolocate() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error("unsupported")); return; }
+    navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
+  });
+}
+async function locateCurrent() {
+  renderLocation();
+  try {
+    const pos = await geolocate();
+    const lat = pos.coords.latitude, lon = pos.coords.longitude;
+    const info = await reverseGeocode(lat, lon);
+    locInfo = { name: info ? info.name : "当前位置", country: info ? info.country : "", lat, lon };
+    renderLocation();
+    return locInfo;
+  } catch (e) {
+    renderLocationFail();
+    return null;
+  }
+}
+
+/* ---- 城市搜索 ---- */
+async function searchCity(query) {
+  const res = await fetch(
+    "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(query) +
+    "&count=6&language=zh&format=json"
+  );
+  if (!res.ok) throw new Error("http " + res.status);
+  const data = await res.json();
+  return data.results || [];
+}
+
+function renderSearchResults(list) {
+  const box = document.getElementById("searchResults");
+  box.innerHTML = "";
+  if (!list.length) {
+    box.classList.remove("show");
+    showToast("未找到该城市");
+    return;
+  }
+  list.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "search-result";
+    b.innerHTML = c.name + '<span class="r-sub">' +
+      [c.admin1, c.country].filter(Boolean).join(" · ") + "</span>";
+    b.addEventListener("click", () => {
+      box.classList.remove("show");
+      document.getElementById("cityInput").value = "";
+      loadCity({ name: c.name, country: c.country || "", lat: c.latitude, lon: c.longitude });
+    });
+    box.appendChild(b);
+  });
+  box.classList.add("show");
+}
+
+document.getElementById("searchBtn").addEventListener("click", async () => {
+  const q = document.getElementById("cityInput").value.trim();
+  if (!q) { showToast("请输入城市名"); return; }
+  try {
+    renderSearchResults(await searchCity(q));
+  } catch (e) {
+    showToast("搜索失败，请重试");
+  }
+});
+document.getElementById("cityInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("searchBtn").click();
+});
+document.getElementById("cityInput").addEventListener("input", () => {
+  document.getElementById("searchResults").classList.remove("show");
+});
+
+/* ---- 定位按钮 ---- */
+document.getElementById("locateBtn").addEventListener("click", async () => {
+  if (!navigator.geolocation) { showToast("定位不可用"); return; }
+  showToast("正在定位…");
+  const c = await locateCurrent();
+  if (c) { loadCity(c); showToast("已定位 " + c.name); }
+  else { showToast("定位失败，请手动搜索城市"); }
+});
+
+/* ---- 侧栏「当前位置」卡片点击 ---- */
+document.getElementById("sideLoc").addEventListener("click", async () => {
+  if (locInfo) { loadCity(locInfo); return; }
+  const c = await locateCurrent();
+  if (c) loadCity(c);
+});
+document.getElementById("sideLoc").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("sideLoc").click(); }
+});
+
+/* ---- 收藏按钮 ---- */
+document.getElementById("favAddBtn").addEventListener("click", () => {
+  if (!currentCity) return;
+  if (isFav(currentCity)) { removeFav(currentCity); }
+  else { addFav(currentCity); }
+});
+
+/* ---- 获取并渲染天气 ---- */
+async function fetchWeather(city) {
+  const res = await fetch(
+    "https://api.open-meteo.com/v1/forecast?latitude=" + city.lat +
+    "&longitude=" + city.lon +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure" +
+    "&hourly=temperature_2m,weather_code,precipitation_probability" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+    "&timezone=auto&forecast_days=7"
+  );
+  if (!res.ok) throw new Error("http " + res.status);
+  return res.json();
+}
+
+function renderCurrent(city, cur) {
+  document.getElementById("nowCard").style.display = "block";
+  document.getElementById("nowCity").textContent = city.name;
+  document.getElementById("nowCountry").textContent = city.country ? " · " + city.country : "";
+  document.getElementById("nowUpdated").textContent = "更新于 " + (cur.time || "").slice(11, 16);
+  document.getElementById("nowEmoji").textContent = weatherEmoji(cur.weather_code);
+  document.getElementById("nowTemp").textContent = Math.round(cur.temperature_2m) + "°";
+  document.getElementById("nowDesc").textContent = weatherDesc(cur.weather_code);
+  document.getElementById("metaFeels").textContent = Math.round(cur.apparent_temperature) + "°";
+  document.getElementById("metaHumidity").textContent = cur.relative_humidity_2m + "%";
+  document.getElementById("metaWind").textContent = Math.round(cur.wind_speed_10m) + " km/h";
+  document.getElementById("metaWindDir").textContent = windDir(cur.wind_direction_10m);
+  document.getElementById("metaPressure").textContent = Math.round(cur.surface_pressure) + " hPa";
+  document.getElementById("metaPrecip").textContent = cur.precipitation + " mm";
+}
+
+function renderHourly(hourly) {
+  const list = document.getElementById("hourlyList");
+  document.getElementById("hourlyTitle").style.display = "flex";
+  list.innerHTML = "";
+  const n = Math.min(24, hourly.time.length);
+  for (let i = 0; i < n; i++) {
+    const hour = hourly.time[i].slice(11, 16);
+    const item = document.createElement("div");
+    item.className = "hourly-item";
+    const rain = hourly.precipitation_probability[i];
+    item.innerHTML =
+      '<div class="h">' + (i === 0 ? "现在" : hour) + "</div>" +
+      '<div class="e">' + weatherEmoji(hourly.weather_code[i]) + "</div>" +
+      '<div class="t">' + Math.round(hourly.temperature_2m[i]) + "°</div>" +
+      '<div class="p">' + (rain == null ? "" : "💧 " + rain + "%") + "</div>";
+    list.appendChild(item);
+  }
+}
+
+function renderDaily(daily) {
+  const list = document.getElementById("dailyList");
+  document.getElementById("dailyTitle").style.display = "flex";
+  list.innerHTML = "";
+  for (let i = 0; i < daily.time.length; i++) {
+    const lab = dayLabel(daily.time[i]);
+    const item = document.createElement("div");
+    item.className = "daily-item";
+    const rain = daily.precipitation_probability_max[i];
+    item.innerHTML =
+      '<div class="d"><div class="w">' + (i === 0 ? "今天" : lab.w) + "</div>" +
+      '<div class="s">' + lab.s + "</div></div>" +
+      '<div class="e">' + weatherEmoji(daily.weather_code[i]) + "</div>" +
+      '<div class="desc">' + weatherDesc(daily.weather_code[i]) + "</div>" +
+      '<div class="rain">' + (rain == null ? "" : "💧 " + rain + "%") + "</div>" +
+      '<div class="range">' + Math.round(daily.temperature_2m_max[i]) + "°" +
+      ' <span class="lo">/' + Math.round(daily.temperature_2m_min[i]) + "°</span></div>";
+    list.appendChild(item);
+  }
+}
+
+async function loadCity(city) {
+  currentCity = city;
+  localStorage.setItem(WEATHER_KEY, JSON.stringify({ name: city.name, country: city.country || "", lat: city.lat, lon: city.lon }));
+  renderFavs();
+  document.getElementById("loading").style.display = "block";
+  document.getElementById("nowCard").style.display = "none";
+  try {
+    const data = await fetchWeather(city);
+    renderCurrent(city, data.current);
+    renderHourly(data.hourly);
+    renderDaily(data.daily);
+  } catch (e) {
+    showToast("天气获取失败，请重试");
+  } finally {
+    document.getElementById("loading").style.display = "none";
+  }
+}
+
+/* ---- 启动：恢复收藏与上次城市，定位当前位置 ---- */
+async function init() {
+  renderFavs();
+  renderLocation();
+
+  const saved = localStorage.getItem(WEATHER_KEY);
+  let savedCity = null;
+  try {
+    const c = JSON.parse(saved);
+    if (c && c.lat && c.lon && c.name && c.name !== "当前位置") savedCity = c;
+  } catch (e) {}
+
+  if (savedCity) loadCity(savedCity);
+
+  const loc = await locateCurrent();
+  if (loc && !currentCity) loadCity(loc);
+  if (!loc && !currentCity) loadCity(DEFAULT_CITY);
+}
+init();
+
+/* 返回顶部 */
+const backToTop = document.getElementById("backToTop");
+window.addEventListener("scroll", () => {
+  backToTop.classList.toggle("show", window.scrollY > 200);
+}, { passive: true });
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* PWA */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(console.error);
+}
+</script>
+<script src="bg-particles.js"></script>
+<script src="common.js"></script>
+
+</body>
+</html>
