@@ -6,6 +6,12 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌐%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <title>我的 IP · houdlin</title>
+<script>
+  (function() {
+    const saved = localStorage.getItem("houdlin_theme");
+    if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
+  })();
+</script>
 <style>
   /* ============================================================
      全局 CSS 变量
@@ -20,6 +26,16 @@
     --accent: #5b8cff;
     --accent-soft: rgba(91,140,255,.12);
     --radius: 16px;
+  }
+  [data-theme="light"] {
+    --bg: #f5f7fb;
+    --bg-soft: #eef1f7;
+    --card: #ffffff;
+    --border: #d8deea;
+    --text: #1a1f2c;
+    --muted: #5b6578;
+    --accent: #2a6aff;
+    --accent-soft: rgba(42,106,255,.08);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -120,6 +136,21 @@
     font-variant-numeric: tabular-nums;
   }
   .ip-value.loading { color: var(--muted); font-size: 20px; font-weight: 600; }
+
+  /* 加载骨架 */
+  .skeleton {
+    display: inline-block;
+    width: 180px; height: 20px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--border) 25%, var(--bg-soft) 50%, var(--border) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-flow 1.5s infinite linear;
+    vertical-align: middle;
+  }
+  @keyframes skeleton-flow {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
   .ip-actions {
     margin-top: 22px;
     display: flex;
@@ -184,6 +215,13 @@
     font-size: 12px;
     margin-top: 18px;
   }
+  .detect-time {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 8px;
+    min-height: 20px;
+  }
   .error-box {
     display: none;
     margin-top: 16px;
@@ -215,6 +253,24 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* 主题切换按钮 */
+  .theme-toggle {
+    position: fixed;
+    right: 16px; top: 16px;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    z-index: 70;
+    transition: border-color .2s, transform .15s, background .2s;
+    box-shadow: 0 10px 24px rgba(0,0,0,.08);
+    font-size: 18px;
+  }
+  .theme-toggle:hover { border-color: var(--accent); transform: rotate(15deg); }
+
   /* 移动端 */
   @media (max-width: 640px) {
     .wrap { padding: 44px 20px 60px; }
@@ -226,6 +282,8 @@
 </style>
 </head>
 <body>
+
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题">🌙</button>
 
 <!-- ===== 顶部栏 ===== -->
 <nav class="topbar">
@@ -246,7 +304,7 @@
   <!-- IP 展示卡片 -->
   <section class="ip-card">
     <div class="ip-label">当前公网 IP</div>
-    <div class="ip-value loading" id="ipValue">正在获取…</div>
+    <div class="ip-value loading" id="ipValue"><span class="skeleton"></span></div>
     <div class="ip-actions">
       <button class="btn btn-primary" id="refreshBtn" type="button">重新获取</button>
       <button class="btn btn-ghost" id="copyBtn" type="button">复制 IP</button>
@@ -256,6 +314,10 @@
 
   <!-- 属地信息 -->
   <section class="info-card">
+    <div class="info-row">
+      <span class="k">IP 类型</span>
+      <span class="v empty" id="infoType">—</span>
+    </div>
     <div class="info-row">
       <span class="k">国家 / 地区</span>
       <span class="v empty" id="infoCountry">—</span>
@@ -277,13 +339,49 @@
   <p class="source-note" id="sourceNote">
     数据来自公共 IP 查询接口，仅供参考。
   </p>
+  <p class="detect-time" id="detectTime"></p>
 
 </main>
+
+<!-- ===== 页脚 ===== -->
+<footer style="text-align:center; padding: 28px 24px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 40px;">
+  <p>© 2026 houdlin · <a href="index.html" style="color: var(--text); text-decoration: none;">返回首页</a></p>
+</footer>
 
 <!-- ===== 轻提示 ===== -->
 <div class="toast" id="toast"></div>
 
 <script>
+/* ============================================================
+   主题切换
+   ============================================================ */
+const themeToggle = document.getElementById("themeToggle");
+const htmlRoot = document.documentElement;
+function applySavedTheme() {
+  const saved = localStorage.getItem("houdlin_theme");
+  if (saved === "light") {
+    htmlRoot.setAttribute("data-theme", "light");
+  } else {
+    htmlRoot.removeAttribute("data-theme");
+  }
+}
+applySavedTheme();
+function updateThemeIcon() {
+  themeToggle.textContent = htmlRoot.getAttribute("data-theme") === "light" ? "☀️" : "🌙";
+}
+updateThemeIcon();
+themeToggle.addEventListener("click", () => {
+  const isLight = htmlRoot.getAttribute("data-theme") === "light";
+  if (isLight) {
+    htmlRoot.removeAttribute("data-theme");
+    localStorage.setItem("houdlin_theme", "dark");
+  } else {
+    htmlRoot.setAttribute("data-theme", "light");
+    localStorage.setItem("houdlin_theme", "light");
+  }
+  updateThemeIcon();
+});
+
 /* ============================================================
    查看 IP 与属地
    ------------------------------------------------------------
@@ -300,9 +398,11 @@ const infoCountry = document.getElementById("infoCountry");
 const infoRegion  = document.getElementById("infoRegion");
 const infoCity    = document.getElementById("infoCity");
 const infoIsp     = document.getElementById("infoIsp");
+const infoType    = document.getElementById("infoType");
 const refreshBtn  = document.getElementById("refreshBtn");
 const copyBtn     = document.getElementById("copyBtn");
 const toastEl     = document.getElementById("toast");
+const detectTime  = document.getElementById("detectTime");
 
 let currentIP = "";
 
@@ -403,12 +503,15 @@ function renderResult(info) {
   setInfo(infoIsp,     info.isp);
 
   sourceNote.textContent = `数据来源：${info.source}，仅供参考。`;
+  const now = new Date();
+  detectTime.textContent = `检测时间：${now.toLocaleString("zh-CN")}`;
+  setInfo(infoType, currentIP.includes(":") ? "IPv6" : "IPv4");
   errorBox.classList.remove("show");
 }
 
 /* 获取 IP：依次尝试各接口 */
 async function loadIP() {
-  ipValue.textContent = "正在获取…";
+  ipValue.innerHTML = '<span class="skeleton"></span>';
   ipValue.classList.add("loading");
   errorBox.classList.remove("show");
   sourceNote.textContent = "正在请求接口…";

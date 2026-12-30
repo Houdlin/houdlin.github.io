@@ -1,8 +1,8 @@
 /* ============================================================
    houdlin 站点 Service Worker
-   提供基础离线缓存支持
+   优先联网获取最新页面，缓存静态资源兜底
    ============================================================ */
-const CACHE_NAME = "houdlin-v1";
+const CACHE_NAME = "houdlin-v1.0.2";
 const ASSETS = [
   "/",
   "/index.html",
@@ -10,7 +10,11 @@ const ASSETS = [
   "/works.html",
   "/ip.html",
   "/contact.html",
+  "/blog.html",
+  "/friends.html",
   "/common.css",
+  "/common.js",
+  "/bg-particles.js",
   "/manifest.json"
 ];
 
@@ -22,13 +26,51 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((names) =>
+      Promise.all(
+        names
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request).catch(() => caches.match("/"));
+/* 静态资源：优先缓存，后台更新 */
+function cacheFirst(request) {
+  return caches.match(request).then((response) => {
+    if (response) return response;
+    return fetch(request).then((networkResponse) => {
+      if (!networkResponse || networkResponse.status !== 200) return networkResponse;
+      const clone = networkResponse.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+      return networkResponse;
+    });
+  });
+}
+
+/* HTML 页面：优先网络，离线时回退缓存 */
+function networkFirst(request) {
+  return fetch(request)
+    .then((networkResponse) => {
+      if (networkResponse && networkResponse.status === 200) {
+        const clone = networkResponse.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+      }
+      return networkResponse;
     })
-  );
+    .catch(() => caches.match(request));
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== "GET") return;
+
+  if (url.pathname.endsWith(".html") || url.pathname === "/") {
+    event.respondWith(networkFirst(request));
+  } else {
+    event.respondWith(cacheFirst(request));
+  }
 });
