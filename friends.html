@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🤝%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="common.css">
+<script src="theme-init.js"></script>
 <style>
   .topbar-inner { max-width: 1200px; }
 
@@ -162,30 +163,7 @@ function renderFriends() {
   `).join("");
 }
 
-/* 主题切换 */
-const themeKey = "houdlin_theme";
-const themeToggle = document.getElementById("themeToggle");
-function applyTheme(theme) {
-  if (theme === "light") {
-    document.documentElement.setAttribute("data-theme", "light");
-    themeToggle.textContent = "☀️";
-  } else {
-    document.documentElement.removeAttribute("data-theme");
-    themeToggle.textContent = "🌙";
-  }
-}
-function initTheme() {
-  const saved = localStorage.getItem(themeKey);
-  applyTheme(saved === "light" ? "light" : "dark");
-}
-themeToggle.addEventListener("click", () => {
-  const isLight = document.documentElement.getAttribute("data-theme") === "light";
-  const next = isLight ? "dark" : "light";
-  applyTheme(next);
-  localStorage.setItem(themeKey, next);
-});
-
-/* 返回顶部 */
+返回顶部 */
 const backToTop = document.getElementById("backToTop");
 window.addEventListener("scroll", () => {
   backToTop.classList.toggle("show", window.scrollY > 200);
@@ -199,7 +177,6 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(console.error);
 }
 
-initTheme();
 renderFriends();
 </script>
 <script src="bg-particles.js"></script>

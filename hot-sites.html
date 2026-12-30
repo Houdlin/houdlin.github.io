@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <title>热门网站 · houdlin</title>
 <link rel="stylesheet" href="common.css">
+<script src="theme-init.js"></script>
 <style>
   /* ===== 页面专属样式 ===== */
   .topbar-inner { max-width: 1200px; }
@@ -1028,7 +1029,6 @@ let pendingDeleteId = null;
 const FAV_KEY        = "houdlin_favorites";
 const SUBMISSIONS_KEY = "houdlin_submissions";
 const VOTES_KEY      = "houdlin_votes";
-const THEME_KEY      = "houdlin_theme";
 
 /* ============================================================
    工具
@@ -1056,30 +1056,6 @@ function showToast(msg) {
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
-}
-
-/* ============================================================
-   主题切换
-   ============================================================ */
-function initTheme() {
-  const saved = localStorage.getItem(THEME_KEY);
-  if (saved === "light") {
-    document.documentElement.setAttribute("data-theme", "light");
-    document.getElementById("themeToggle").textContent = "☀️";
-  }
-}
-function toggleTheme() {
-  const html = document.documentElement;
-  const isLight = html.getAttribute("data-theme") === "light";
-  if (isLight) {
-    html.removeAttribute("data-theme");
-    localStorage.setItem(THEME_KEY, "dark");
-    document.getElementById("themeToggle").textContent = "🌙";
-  } else {
-    html.setAttribute("data-theme", "light");
-    localStorage.setItem(THEME_KEY, "light");
-    document.getElementById("themeToggle").textContent = "☀️";
-  }
 }
 
 /* ============================================================
@@ -1609,12 +1585,9 @@ document.querySelectorAll("#topTabs .tab-item").forEach(btn => {
   });
 });
 
-document.getElementById("themeToggle").addEventListener("click", toggleTheme);
-
 loadFavorites();
 loadSubmissions();
 loadVotes();
-initTheme();
 initBackToTop();
 ensureCategoryValid();
 renderTopTabs();

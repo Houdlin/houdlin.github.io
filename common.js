@@ -82,11 +82,144 @@
     });
   }
 
+  /* ===== 主题与护眼模式 ===== */
+  const THEME_KEY = 'houdlin_theme';
+  const EYE_KEY = 'houdlin_eye-care';
+  let isTransitioning = false;
+  let appliedTheme = null;
+
+  function getBaseTheme() {
+    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+  }
+
+  function isEyeCare() {
+    return localStorage.getItem(EYE_KEY) === 'true';
+  }
+
+  function getEffectiveTheme() {
+    if (isEyeCare()) return 'eye-care';
+    return getBaseTheme();
+  }
+
+  function applyThemeRaw(theme) {
+    const html = document.documentElement;
+    if (theme === 'dark' || !theme) {
+      html.removeAttribute('data-theme');
+    } else {
+      html.setAttribute('data-theme', theme);
+    }
+    appliedTheme = theme || 'dark';
+    updateThemeIcon(theme);
+    const eyeBtn = document.querySelector('.eye-care-toggle');
+    if (eyeBtn) {
+      eyeBtn.classList.toggle('active', theme === 'eye-care');
+      eyeBtn.setAttribute('aria-pressed', theme === 'eye-care');
+    }
+  }
+
+  function updateThemeIcon(theme) {
+    const btn = document.querySelector('.theme-toggle');
+    if (!btn) return;
+    const isLight = theme === 'light';
+    btn.innerHTML = isLight ? '☀️' : '🌙';
+    btn.setAttribute('aria-label', isLight ? '切换深色模式' : '切换浅色模式');
+  }
+
+  function animateThemeTransition(toTheme) {
+    return new Promise((resolve) => {
+      const overlay = document.createElement('div');
+      overlay.className = 'theme-overlay';
+      const isRise = toTheme === 'dark' || toTheme === 'eye-care';
+      overlay.classList.add(isRise ? 'rise' : 'fall');
+      if (toTheme === 'eye-care') overlay.classList.add('eye');
+      document.body.appendChild(overlay);
+
+      const style = getComputedStyle(overlay);
+      const duration = parseFloat(style.animationDuration) * 1000 || 800;
+      const half = duration / 2;
+
+      setTimeout(() => {
+        applyThemeRaw(toTheme);
+      }, half);
+
+      setTimeout(() => {
+        overlay.remove();
+        resolve();
+      }, duration);
+    });
+  }
+
+  function setTheme(next, animate) {
+    if (next === appliedTheme) return;
+    if (!animate || isTransitioning) {
+      applyThemeRaw(next);
+      return;
+    }
+    isTransitioning = true;
+    animateThemeTransition(next).then(() => {
+      isTransitioning = false;
+    });
+  }
+
+  function toggleTheme() {
+    if (isEyeCare()) {
+      localStorage.setItem(EYE_KEY, 'false');
+      const base = getBaseTheme();
+      setTheme(base, true);
+      return;
+    }
+    const current = getBaseTheme();
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    setTheme(next, true);
+  }
+
+  function toggleEyeCare() {
+    const active = isEyeCare();
+    localStorage.setItem(EYE_KEY, String(!active));
+    if (active) {
+      setTheme(getBaseTheme(), true);
+    } else {
+      setTheme('eye-care', true);
+    }
+  }
+
+  function injectEyeCareButton() {
+    if (document.querySelector('.eye-care-toggle')) return;
+    const btn = document.createElement('button');
+    btn.className = 'eye-care-toggle';
+    btn.type = 'button';
+    btn.title = '护眼模式';
+    btn.setAttribute('aria-label', '护眼模式');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = '👁️';
+    document.body.appendChild(btn);
+    btn.addEventListener('click', toggleEyeCare);
+  }
+
+  function initTheme() {
+    const savedTheme = getBaseTheme();
+    const eyeCare = isEyeCare();
+    applyThemeRaw(eyeCare ? 'eye-care' : savedTheme);
+    injectEyeCareButton();
+    document.querySelectorAll('.theme-toggle').forEach(btn => {
+      btn.removeEventListener('click', toggleTheme);
+      btn.addEventListener('click', toggleTheme);
+    });
+    document.querySelectorAll('.eye-care-toggle').forEach(btn => {
+      btn.removeEventListener('click', toggleEyeCare);
+      btn.addEventListener('click', toggleEyeCare);
+    });
+  }
+
+  window.HoudlinTheme = { setTheme, getEffectiveTheme, toggleTheme, toggleEyeCare };
+
   /* ===== 初始化 ===== */
   document.addEventListener('DOMContentLoaded', () => {
     initTilt();
     initRipple();
     initReveal();
     initMagnetic();
+    initTheme();
   });
 })();

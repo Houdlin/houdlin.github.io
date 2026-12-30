@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="common.css">
+<script src="theme-init.js"></script>
 <style>
   .topbar-inner { max-width: 1200px; }
 
@@ -125,24 +126,17 @@
 <script>
 const BLOGS = [
   {
+    id: "v1-0-3",
+    date: "2026-01-12",
+    title: "v1.0.3 新增主题过渡动画与护眼模式",
+    summary: "深色/浅色主题切换新增潮水/云朵过渡动画；新增淡绿色护眼模式，右上角可一键开启；首页 Hero 文案与版本号同步更新。",
+    tags: ["更新日志", "里程碑"]
+  },
+  {
     id: "v1-0-2",
     date: "2026-01-07",
     title: "v1.0.2 完善一些已知问题",
-    summary: "优化页面动效与交互体验；修复主题切换按钮定位问题；精简底部更新历史为最近 3 条；统一文案为更新日志。",
-    tags: ["更新日志"]
-  },
-  {
-    id: "v1-0-1",
-    date: "2026-01-06",
-    title: "v1.0.1 完善一些已知问题",
-    summary: "修复作品页卡片不可见问题；全局背景新增粒子连线效果；将博客/动态统一改为更新日志；优化页面结构与内容。",
-    tags: ["更新日志"]
-  },
-  {
-    id: "v1-0-0",
-    date: "2026-01-05",
-    title: "v1.0.0 正式发布",
-    summary: "站点完成全面重构：新增公共样式、深色/浅色主题切换、返回顶部、PWA 支持；热门网站扩充多个分类；作品页支持多文件与下载统计。",
+    summary: "优化页面动效与交互体验；修复返回顶部、PWA 支持；热门网站扩充多个分类；作品页支持多文件与下载统计。",
     tags: ["更新日志", "里程碑"]
   },
   {
@@ -197,28 +191,6 @@ function renderBlogs() {
 }
 
 /* 主题切换 */
-const themeKey = "houdlin_theme";
-const themeToggle = document.getElementById("themeToggle");
-function applyTheme(theme) {
-  if (theme === "light") {
-    document.documentElement.setAttribute("data-theme", "light");
-    themeToggle.textContent = "☀️";
-  } else {
-    document.documentElement.removeAttribute("data-theme");
-    themeToggle.textContent = "🌙";
-  }
-}
-function initTheme() {
-  const saved = localStorage.getItem(themeKey);
-  applyTheme(saved === "light" ? "light" : "dark");
-}
-themeToggle.addEventListener("click", () => {
-  const isLight = document.documentElement.getAttribute("data-theme") === "light";
-  const next = isLight ? "dark" : "light";
-  applyTheme(next);
-  localStorage.setItem(themeKey, next);
-});
-
 /* 返回顶部 */
 const backToTop = document.getElementById("backToTop");
 window.addEventListener("scroll", () => {
@@ -233,7 +205,6 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(console.error);
 }
 
-initTheme();
 renderBlogs();
 </script>
 <script src="bg-particles.js"></script>

@@ -40,6 +40,23 @@
   --shadow-lg: 0 20px 48px rgba(0, 0, 0, .12);
 }
 
+[data-theme="eye-care"] {
+  --bg: #f0f4e8;
+  --bg-soft: #e8edd9;
+  --card: #f6f8ef;
+  --border: #d0d9c1;
+  --text: #2c3326;
+  --muted: #6a7560;
+  --accent: #4a8b3c;
+  --accent-soft: rgba(74, 139, 60, .12);
+  --danger: #c0392b;
+  --danger-soft: rgba(192, 57, 43, .08);
+  --warning: #d35400;
+  --success: #27ae60;
+  --shadow: 0 10px 24px rgba(0, 0, 0, .06);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, .1);
+}
+
 /* ===== 重置与基础 ===== */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -234,6 +251,63 @@ button { font-family: inherit; }
   font-size: 18px;
 }
 .theme-toggle:hover { border-color: var(--accent); transform: rotate(15deg); }
+
+/* ===== 护眼模式切换按钮 ===== */
+.eye-care-toggle {
+  position: fixed !important;
+  right: 64px; top: 16px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 70;
+  transition: border-color .2s, transform .15s, background .2s, color .2s;
+  box-shadow: var(--shadow);
+  font-size: 18px;
+}
+.eye-care-toggle:hover { border-color: var(--accent); transform: scale(1.08); }
+.eye-care-toggle.active {
+  color: #4a8b3c;
+  border-color: rgba(74, 139, 60, .5);
+  background: rgba(74, 139, 60, .1);
+}
+
+/* ===== 主题过渡动画 ===== */
+.theme-overlay {
+  position: fixed;
+  left: 0; right: 0; top: 0;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0;
+}
+.theme-overlay.rise {
+  background: linear-gradient(180deg, #0b0d12 0%, #151b29 100%);
+  animation: theme-rise .8s cubic-bezier(.45, 0, .55, 1) forwards;
+}
+.theme-overlay.fall {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f7fb 100%);
+  animation: theme-fall .8s cubic-bezier(.45, 0, .55, 1) forwards;
+}
+.theme-overlay.rise.eye {
+  background: linear-gradient(180deg, #f0f4e8 0%, #e8edd9 100%);
+}
+.theme-overlay.fall.eye {
+  background: linear-gradient(180deg, #f6f8ef 0%, #f0f4e8 100%);
+}
+@keyframes theme-rise {
+  0% { opacity: 1; transform: translateY(100vh); }
+  50% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+@keyframes theme-fall {
+  0% { opacity: 1; transform: translateY(-100vh); }
+  50% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
 
 /* ===== 动画 ===== */
 @keyframes pop {

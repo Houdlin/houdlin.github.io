@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="common.css">
+<script src="theme-init.js"></script>
 <style>
   .layout {
     max-width: 1200px;
@@ -178,9 +179,6 @@
   </div>
 </nav>
 
-<!-- ===== 主题切换 ===== -->
-<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">🌙</button>
-
 <!-- ===== 返回顶部 ===== -->
 <button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
 
@@ -249,38 +247,6 @@ function escapeHtml(str) {
 }
 
 function $(id) { return document.getElementById(id); }
-
-/* ===== 主题切换 ===== */
-const themeKey = "houdlin_theme";
-const themeToggle = $("themeToggle");
-
-function applyTheme(theme) {
-  if (theme === "light") {
-    document.documentElement.setAttribute("data-theme", "light");
-    themeToggle.textContent = "☀️";
-    themeToggle.setAttribute("aria-label", "切换为深色主题");
-  } else {
-    document.documentElement.removeAttribute("data-theme");
-    themeToggle.textContent = "🌙";
-    themeToggle.setAttribute("aria-label", "切换为浅色主题");
-  }
-}
-
-function initTheme() {
-  const saved = localStorage.getItem(themeKey);
-  if (saved) {
-    applyTheme(saved);
-  } else {
-    applyTheme("dark");
-  }
-}
-
-themeToggle.addEventListener("click", () => {
-  const isLight = document.documentElement.getAttribute("data-theme") === "light";
-  const next = isLight ? "dark" : "light";
-  applyTheme(next);
-  localStorage.setItem(themeKey, next);
-});
 
 /* ===== 返回顶部 ===== */
 const backToTop = $("backToTop");
@@ -445,7 +411,6 @@ function renderWorks() {
 }
 
 /* ===== 初始化 ===== */
-initTheme();
 renderWorks();
 updateBackToTop();
 
